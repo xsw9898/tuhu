@@ -99,7 +99,7 @@ class ShopNameTask(feapder.BatchSpider):
             metrics.emit_counter("response_is_none", count=1, classify="shop_name_word")
             yield self.update_task_batch(request.task_id, -1)
             return False
-        if response.json['code'] != 10000:
+        if response.json['Code'] != 1:
             log.error("status code not 10000! " + response.text)
             log.error("status code not 10000! " + request.url)
             metrics.emit_counter("shop_name_is_request_not 10000", count=1, classify="shop_name_word")

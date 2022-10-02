@@ -141,7 +141,7 @@ if __name__ == "__main__":
         "--crawl_ShopName",
         type=int,
         nargs=1,
-        help="关键词种子怕爬虫",
+        help="商品店铺爬虫",
         choices=[1, 2, 3],
         function=crawl_ShopName,
     )

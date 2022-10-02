@@ -82,7 +82,7 @@ class ProductSpecificationsTask(feapder.BatchSpider):
             raise e
 
 if __name__ == "__main__":
-    spider = ProductSpecificationsTask(
+    spider = ProductSpecificationsTask.to_DebugBatchSpider(
         task_id=1,
         redis_key="tuhu:product_specifications_task",  # redis中存放任务等信息的根key
         task_table="product_specifications_task",  # mysql中的任务表
