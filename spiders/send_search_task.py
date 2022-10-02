@@ -1,0 +1,172 @@
+# -*- coding: utf-8 -*-
+"""
+Created on 2022-09-30 13:00:58
+---------
+@summary:
+---------
+@author: Administrator
+"""
+import json
+import traceback
+
+import feapder
+from feapder.db.mysqldb import MysqlDB
+from feapder.utils import metrics
+from feapder.utils.log import log
+
+from items.comment_word_task_item import CommentWordTaskItem
+from items.product_item_item import ProductItemItem
+from items.product_specifications_task_item import ProductSpecificationsTaskItem
+from items.shop_name_task_item import ShopNameTaskItem
+
+db = MysqlDB()
+
+class SendSearchTask(feapder.BatchSpider):
+
+    def init_task(self):
+        pass
+
+    def start_requests(self, task):
+        id, target, offset, orderType, Province, ProvinceId, City, CityId =task
+        url = 'https://mkt-gateway.tuhu.cn/mlp-product-search-api/search/api/domain'
+        yield feapder.Request(url, task_id=id, target=target, offset=offset, orderType=orderType, Province=Province, ProvinceId=ProvinceId, City=City, CityId=CityId)
+
+    def download_midware(self, request):
+        request.headers = {
+                        "accept": "application/json",
+                        "authtype": "oauth",
+                        "user-agent": "Dalvik/2.1.0 (Linux; U; Android 8.1.0; Pixel Build/OPM4.171019.021.P1) tuhuAndroid 6.11.1",
+                        # "mid": "2YzBKWSvYDgJ3",
+                        "authorization": "Bearer null",
+                        "api_level": "2",
+                        "channel": "_SEM-smss00-pinpaici",
+                        # "deviceid": "8ce082ec-f04c-3a95-9ec0-a9923c4da6cf",
+                        "versionnumber": "6.11.1",
+                        "versioncode": "252",
+                        "refer": "/home",
+                        "pv": "/search",
+                        "metadata": "",
+                        "channeltype": "android",
+                        "source": "_SEM-smss00-pinpaici",
+                        # "black_box": "eyJvcyI6ImFuZHJvaWQiLCJ2ZXJzaW9uIjoiMy4zLjQiLCJwYWNrYWdlcyI6ImNuLlR1SHUuYW5kcm9pZComNi4xMS4xIiwicHJvZmlsZV90aW1lIjo1NiwiaW50ZXJ2YWxfdGltZSI6NCwidG9rZW5faWQiOiJqQmhmeG0xMWo0cVhMS1wvRU5qUDRDWFRaelwvY1lRNzRHaUpJMEZiVHR6SHQ0M3RvWCs0SXgyUlhxNjB0aFhEbzRTY3p0QW5yUE5YcVwvdHlYMG1VUUowZz09In0=",
+                        # "fingerprint": "4oJl2oIwIcFkZHJl0WQ8LCJsZXJp0WzkI9e8MoupL9M8LCJmYWNhYW3b2oIwIcNkLbRrSHUkYWva2czfZCecN8unMSunI8m82HJlZcbiZVzq0WrbI9etNom80WvqZXJsYWn53GbjZSIwMom83GzhZWv50WQ8O8JgQc7c4GqnMWeq2V7MSrmlRUvgUDRDWVmlOGjm0V3K1TRNZUmv2FZZZb7pZCjr4UVqQXNUZVNX3c7BMpBIQ9FR1X3IRc7a0tVDSUjZSW3F2Wfr4bFm0qrBPTq85Q==",
+                        # "distinct_id": "1be13031fd890ed1",
+                        "content-type": "application/json",
+                        "content-length": "310",
+                        "accept-encoding": "gzip"
+                    }
+        data = {"orderType": request.orderType, "originalSearch": "false", "searchWord": request.target,
+                "filters": {"Category": "", "MaxPrice": "99999", "MinPrice": "0"},
+                "page": {"offset": request.offset},
+                "locateInfo": {"cityName": str(request.City), "lng": "", "cityId": str(request.CityId),
+                               "provinceName": str(request.Province), "provinceId": str(request.ProvinceId),
+                               "lat": ""},
+                "sourceContext": {"adChannel": "APP"}, "queryId": ""}
+        request.data = json.dumps(data)
+        return request
+
+    def parse(self, request, response):
+        if response.status_code != 200:
+            log.warning(request.target + 'not 200! status:' + str(response.status))
+            metrics.emit_counter("response_status_not_200", count=1, classify="send_search_word")
+            return False
+        if response is None:
+            log.error("response is None! " + request.url)
+            metrics.emit_counter("response_is_none", count=1, classify="send_search_word")
+            yield self.update_task_batch(request.task_id, -1)
+            return False
+        if response.json['code'] != 10000:
+            log.error("status code not 10000! " + response.text)
+            log.error("status code not 10000! " + request.url)
+            metrics.emit_counter("anti_crawler", count=1, classify="send_search_word")
+            yield self.update_task_batch(request.task_id, -1)
+            return False
+        try:
+            product_id_list = set()
+            data = response.json
+            itemLists = data.get('data').get('itemList')
+            for itemList in itemLists:
+                product_item = ProductItemItem()
+                product_item.kw_productID = itemList.get('productId')
+                product_item.itemId = itemList.get('itemId')
+                product_item.kw_productUrl = "https://wx.tuhu.cn/vue/wx/pages/tire/detail?_tab=0&productid=" + str(itemList.get('productId')) + "&variantid=26&activityid="
+                product_item.text_productName = itemList.get('title')
+                product_item.double_productPrice = itemList.get('price')
+                product_item.bool_productShelves = True
+                product_item.long_productPositiveRate = itemList.get('favourableRate')
+                product_item.long_commentCount = itemList.get('commentNum')
+                product_item.text_productBrandName = itemList.get('brand')
+                yield product_item
+
+                shop_name_task = ShopNameTaskItem()
+                shop_name_task.productId = itemList.get('productId')
+                shop_name_task.itemId = itemList.get('itemId')
+                shop_name_task.city = request.City
+                shop_name_task.cityId = request.CityId
+                shop_name_task.province = request.Province
+                shop_name_task.ProvinceId = request.ProvinceId
+                shop_name_task.brand = itemList.get('brand')
+                yield shop_name_task
+
+                product_specifications_task = ProductSpecificationsTaskItem()
+                product_specifications_task.productId = itemList.get('productId')
+                product_specifications_task.itemId = itemList.get('itemId')
+                yield product_specifications_task
+
+                productId = itemList.get('productId')
+                if productId is not None:
+                    if productId in product_id_list:
+                        continue
+                    else:
+                        product_id_list.add(productId)
+                else:
+                    continue
+            for productId in product_id_list:
+                for page in range(1, 5):
+                    values = {"productId": productId, "page": page}
+                    db.add_smart("comment_word_task", values)
+            yield self.update_task_batch(request.task_id, 1)
+        except Exception as e:
+            log.error(traceback.format_exc())
+            metrics.emit_counter("price_Parse_Exception", count=1, classify="author_info")
+            log.error(e)
+            raise e
+
+    def exception_request(self, request, response):
+        """
+        @summary: 请求或者parser里解析出异常的request
+        ---------
+        @param request:
+        @param response:
+        ---------
+        @result: request / callback / None (返回值必须可迭代)
+        """
+        metrics.emit_counter("exception_request", count=1, classify="list_word")
+        pass
+
+    def failed_request(self, request, response):
+        """
+        @summary: 超过最大重试次数的request
+        ---------
+        @param request:
+        ---------
+        @result: request / item / callback / None (返回值必须可迭代)
+        """
+        metrics.emit_counter("failed_request", count=1, classify="list_word")
+        yield self.update_task_batch(request.task_id, -1)
+
+
+if __name__ == "__main__":
+    spider = SendSearchTask.to_DebugBatchSpider(
+        task_id=1,
+        redis_key="tuhu:search_item_task",  # redis中存放任务等信息的根key
+        task_table="search_item",  # mysql中的任务表
+        task_keys=["id", "target", "offset", "orderType", "Province", "ProvinceId", "City", "CityId"],  # 需要获取任务表里的字段名，可添加多个
+        task_state="state",  # mysql中任务状态字段
+        batch_record_table="search_item_task_batch_record",  # mysql中的批次记录表
+        batch_name="关键词搜索",  # 批次名字
+        batch_interval=1,  # 批次周期 天为单位 若为小时 可写 1 / 24
+    )
+
+    #spider.start_monitor_task() # 下发及监控任务
+    spider.start() # 采集

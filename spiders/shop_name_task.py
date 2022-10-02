@@ -1,0 +1,162 @@
+# -*- coding: utf-8 -*-
+"""
+Created on 2022-09-30 16:48:11
+---------
+@summary:
+---------
+@author: Administrator
+"""
+import json
+import traceback
+
+import feapder
+from feapder.db.mysqldb import MysqlDB
+from feapder.utils import metrics
+from feapder.utils.log import log
+
+
+class ShopNameTask(feapder.BatchSpider):
+
+    def init_task(self):
+        pass
+
+    def start_requests(self, task):
+        id, productId, itemId, city, cityId, brand, province, ProvinceId = task
+        url = 'https://cl-gateway.tuhu.cn/cl-tire-site/tireDetail/getTireDetail'
+        yield feapder.Request(url, task_id=id, productId=productId, itemId=itemId, city=city, cityId=cityId, province=province, ProvinceId=ProvinceId, brand=brand)
+
+    def download_midware(self, request):
+        request.headers = {
+            "accept": "application/json",
+            "user-agent": "Dalvik/2.1.0 (Linux; U; Android 8.1.0; Pixel Build/OPM4.171019.021.P1) tuhuAndroid 6.11.1",
+            "mid": "2YzBKWSvYDgJ3",
+            "authorization": "Bearer null",
+            "api_level": "2",
+            "channel": "Android",
+            # "deviceid": "8ce082ec-f04c-3a95-9ec0-a9923c4da6cf",
+            "version": "6.11.1",
+            "authtype": "oauth",
+            "versioncode": "252",
+            "refer": "/searchResult",
+            "pv": "/tire/item",
+            "metadata": "",
+            "channeltype": "android",
+            "source": "_SEM-smss00-pinpaici",
+            # "distinct_id": "1be13031fd890ed1",
+            "content-type": "application/json",
+            "content-length": "370",
+            "accept-encoding": "gzip"
+        }
+        data1 = {"activityId": "",
+                "areaInfo": {"city": str(request.city), "cityId": str(request.cityId), "district": None,
+                             "province": str(request.province), "provinceId": str(request.ProvinceId)}, "channel": "APP",
+                "isPositionMatchRegion": False, "location": None, "orderChannel": "8手机", "pid": str(request.itemId),
+                "priceBuyType": 0, "promotionType": 0, "rankingListId": None, "shopId": 0, "specialTireSize": None,
+                "tireSize": None, "upstreamPrice": 0.0, "vehicleInfo": None}
+        request.data = json.dumps(data1)
+        return request
+
+    def parse(self, request, response):
+        if response.status_code != 200:
+            log.warning(request.itemId + 'not 200! status:' + str(response.status))
+            metrics.emit_counter("response_status_not_200", count=1, classify="shop_name_word")
+            return False
+        if response is None:
+            log.error("response is None! " + request.url)
+            metrics.emit_counter("response_is_none", count=1, classify="shop_name_word")
+            yield self.update_task_batch(request.task_id, -1)
+            return False
+        if response.json['code'] != 10000:
+            log.error("status code not 10000! " + response.text)
+            log.error("status code not 10000! " + request.url)
+            metrics.emit_counter("shop_name_is_request_not 10000", count=1, classify="shop_name_word")
+            yield self.update_task_batch(request.task_id, -1)
+            return False
+        try:
+            data = response.json.get('data')
+            if data is None:
+                log.info('商品没有店铺')
+                metrics.emit_counter("shop_name_is_None", count=1, classify="shop_name_word")
+                yield self.update_task_batch(request.task_id, 1)
+                return False
+            else:
+                pattern = data.get('product').get('pattern')
+                url = f'https://api.tuhu.cn/Product/GetTireFlagShip?brand={str(request.brand)}&pattern={str(pattern)}'
+                yield feapder.Request(url, callback=self.parse_shop_name, task_id=request.task_id, itemId=request.itemId, productId=request.productId, download_midware=self.download_midware1)
+        except Exception as e:
+            log.error(traceback.format_exc())
+            metrics.emit_counter("price_Parse_Exception", count=1, classify="author_info")
+            log.error(e)
+            raise e
+
+    def parse_shop_name(self, request, response):
+        if response.status_code != 200:
+            log.warning(request.itemId + 'not 200! status:' + str(response.status))
+            metrics.emit_counter("response_status_not_200", count=1, classify="shop_name_word")
+            return False
+        if response is None:
+            log.error("response is None! " + request.url)
+            metrics.emit_counter("response_is_none", count=1, classify="shop_name_word")
+            yield self.update_task_batch(request.task_id, -1)
+            return False
+        if response.json['code'] != 10000:
+            log.error("status code not 10000! " + response.text)
+            log.error("status code not 10000! " + request.url)
+            metrics.emit_counter("shop_name_is_request_not 10000", count=1, classify="shop_name_word")
+            yield self.update_task_batch(request.task_id, -1)
+            return False
+        try:
+            res_shop_name = response.json
+            shop_name = ""
+            if "FlagShip" in res_shop_name:
+                FlagShip = res_shop_name["FlagShip"]
+                if "Name" in FlagShip:
+                    shop_name = FlagShip["Name"]
+            db = MysqlDB()
+            table = 'product_item'
+            data = {'text_storeName': shop_name}
+            condition = f"itemId = '{request.itemId}' AND kw_productID = '{request.productId}'"
+            db.update_smart(table, data, condition)
+            yield self.update_task_batch(request.task_id, 1)
+        except Exception as e:
+            log.error(traceback.format_exc())
+            metrics.emit_counter("price_Parse_Exception", count=1, classify="author_info")
+            log.error(e)
+            raise e
+
+    def download_midware1(self, request):
+        request.headers = {
+            "user-agent": "Dalvik/2.1.0 (Linux; U; Android 8.1.0; Pixel Build/OPM4.171019.021.P1) tuhuAndroid 6.11.1",
+            "mid": "2YzBKWSvYDgJ3",
+            "authorization": "Bearer null",
+            "api_level": "2",
+            # "channel": "_SEM-smss00-pinpaici",
+            # "deviceid": "8ce082ec-f04c-3a95-9ec0-a9923c4da6cf",
+            "versionnumber": "6.11.1",
+            "versioncode": "252",
+            "refer": "/searchResult",
+            "pv": "/tire/item",
+            "metadata": "",
+            "channeltype": "android",
+            "source": "_SEM-smss00-pinpaici",
+            # "black_box": "eyJvcyI6ImFuZHJvaWQiLCJ2ZXJzaW9uIjoiMy4zLjQiLCJwYWNrYWdlcyI6ImNuLlR1SHUuYW5kcm9pZComNi4xMS4xIiwicHJvZmlsZV90aW1lIjoxNjQsImludGVydmFsX3RpbWUiOjIsInRva2VuX2lkIjoiVmE3cVh0dDlOaXBidndJZEEwWTFqY3pzVndxZUxrdjMwZFQxWWNmYXRzUDNzemdwbTJSb2UrNkFsSXZFNHlROXMwVEVwbGp5YklGYzl2WGgyMWRsSWc9PSJ9",
+            # "fingerprint": "4oJl2oIwIcFkZHJl0WQ8LCJsZXJp0WzkI9e8MoupL9M8LCJmYWNhYW3b2oIwIcNkLbRrSHUkYWva2czfZCecN8unMSunI8m82HJlZcbiZVzq0WrbI9enNpaiIcbk3GVo3cFiXtRf1WU8O9IiIdRl0sVkXsbaI9e8VcEt2V7q3DbO0XB83d3JZEEmWTFgWafhVdEn1FJPRcz02UJNYTNeQc7CVGFj1sum0Cit292n0dRKNaeuTDUn4bZO2EZsXCzhTTZ8ZrBmOFenOH3HUqjRPTq85Q==",
+            # "distinct_id": "1be13031fd890ed1",
+            "accept-encoding": "gzip"
+        }
+        return request
+
+if __name__ == "__main__":
+    spider = ShopNameTask.to_DebugBatchSpider(
+        task_id=493,
+        redis_key="tuhu:shop_name_task",  # redis中存放任务等信息的根key
+        task_table="shop_name_task",  # mysql中的任务表
+        task_keys=["id", "productId", "itemId", "city", "cityId", "brand", "province", "ProvinceId"],  # 需要获取任务表里的字段名，可添加多个
+        task_state="state",  # mysql中任务状态字段
+        batch_record_table="shop_name_task_batch_record",  # mysql中的批次记录表
+        batch_name="shop_name",  # 批次名字
+        batch_interval=1,  # 批次周期 天为单位 若为小时 可写 1 / 24
+    )
+
+    #spider.start_monitor_task() # 下发及监控任务
+    spider.start() # 采集
