@@ -20,6 +20,7 @@ from items.product_specifications_task_item import ProductSpecificationsTaskItem
 from items.shop_name_task_item import ShopNameTaskItem
 
 db = MysqlDB()
+product_id_listall = set()
 
 class SendSearchTask(feapder.BatchSpider):
 
@@ -85,8 +86,8 @@ class SendSearchTask(feapder.BatchSpider):
             product_id_list = set()
             data = response.json
             itemLists = data.get('data').get('itemList')
-            for itemList in itemLists:
-                productId = itemList.get('productId')
+            for productIdList in itemLists:
+                productId = productIdList.get('productId')
                 if productId is not None:
                     if productId in product_id_list:
                         continue
@@ -96,7 +97,7 @@ class SendSearchTask(feapder.BatchSpider):
                     continue
             for itemList in itemLists:
                 productId = itemList.get('productId')
-                if productId in product_id_list:
+                if productId in product_id_list and productId not in product_id_listall:
                     product_item = ProductItemItem()
                     product_item.kw_productID = itemList.get('productId')
                     product_item.itemId = itemList.get('itemId')
@@ -127,7 +128,7 @@ class SendSearchTask(feapder.BatchSpider):
                     for page in range(1, 5):
                         values = {"productId": productId, "page": page}
                         db.add_smart("comment_word_task", values)
-
+                    product_id_listall.add(productId)
                     product_id_list.remove(productId)
                 else:
                     log.info('重复productId')
