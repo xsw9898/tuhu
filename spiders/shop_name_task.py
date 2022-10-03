@@ -82,7 +82,8 @@ class ShopNameTask(feapder.BatchSpider):
             else:
                 pattern = data.get('product').get('pattern')
                 url = f'https://api.tuhu.cn/Product/GetTireFlagShip?brand={str(request.brand)}&pattern={str(pattern)}'
-                yield feapder.Request(url, callback=self.parse_shop_name, task_id=request.task_id, itemId=request.itemId, productId=request.productId, download_midware=self.download_midware1)
+                urltext = 'https://api.tuhu.cn/Product/GetTireFlagShip?brand=普利司通/Bridgestone&pattern=EP150'
+                yield feapder.Request(urltext, callback=self.parse_shop_name, task_id=request.task_id, itemId=request.itemId, productId=request.productId, download_midware=self.download_midware1)
         except Exception as e:
             log.error(traceback.format_exc())
             metrics.emit_counter("price_Parse_Exception", count=1, classify="author_info")
@@ -99,9 +100,9 @@ class ShopNameTask(feapder.BatchSpider):
             metrics.emit_counter("response_is_none", count=1, classify="shop_name_word")
             yield self.update_task_batch(request.task_id, -1)
             return False
-        if response.json['Code'] != 1:
-            log.error("status code not 10000! " + response.text)
-            log.error("status code not 10000! " + request.url)
+        if response.json['Code'] != '1':
+            log.error("status code not 1! " + response.text)
+            log.error("status code not 1! " + request.url)
             metrics.emit_counter("shop_name_is_request_not 10000", count=1, classify="shop_name_word")
             yield self.update_task_batch(request.task_id, -1)
             return False
@@ -148,7 +149,7 @@ class ShopNameTask(feapder.BatchSpider):
 
 if __name__ == "__main__":
     spider = ShopNameTask.to_DebugBatchSpider(
-        task_id=493,
+        task_id=2,
         redis_key="tuhu:shop_name_task",  # redis中存放任务等信息的根key
         task_table="shop_name_task",  # mysql中的任务表
         task_keys=["id", "productId", "itemId", "city", "cityId", "brand", "province", "ProvinceId"],  # 需要获取任务表里的字段名，可添加多个
