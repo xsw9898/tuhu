@@ -86,33 +86,6 @@ class SendSearchTask(feapder.BatchSpider):
             data = response.json
             itemLists = data.get('data').get('itemList')
             for itemList in itemLists:
-                product_item = ProductItemItem()
-                product_item.kw_productID = itemList.get('productId')
-                product_item.itemId = itemList.get('itemId')
-                product_item.kw_productUrl = "https://wx.tuhu.cn/vue/wx/pages/tire/detail?_tab=0&productid=" + str(itemList.get('productId')) + "&variantid=26&activityid="
-                product_item.text_productName = itemList.get('title')
-                product_item.double_productPrice = itemList.get('price')
-                product_item.bool_productShelves = True
-                product_item.long_productPositiveRate = itemList.get('favourableRate')
-                product_item.long_productCommentCount = itemList.get('commentNum')
-                product_item.text_productBrandName = itemList.get('brand')
-                yield product_item
-
-                shop_name_task = ShopNameTaskItem()
-                shop_name_task.productId = itemList.get('productId')
-                shop_name_task.itemId = itemList.get('itemId')
-                shop_name_task.city = request.City
-                shop_name_task.cityId = request.CityId
-                shop_name_task.province = request.Province
-                shop_name_task.ProvinceId = request.ProvinceId
-                shop_name_task.brand = itemList.get('brand')
-                yield shop_name_task
-
-                product_specifications_task = ProductSpecificationsTaskItem()
-                product_specifications_task.productId = itemList.get('productId')
-                product_specifications_task.itemId = itemList.get('itemId')
-                yield product_specifications_task
-
                 productId = itemList.get('productId')
                 if productId is not None:
                     if productId in product_id_list:
@@ -121,16 +94,49 @@ class SendSearchTask(feapder.BatchSpider):
                         product_id_list.add(productId)
                 else:
                     continue
-            for productId in product_id_list:
-                for page in range(1, 5):
-                    values = {"productId": productId, "page": page}
-                    db.add_smart("comment_word_task", values)
-            yield self.update_task_batch(request.task_id, 1)
+            for itemList in itemLists:
+                productId = itemList.get('productId')
+                if productId in product_id_list:
+                    product_item = ProductItemItem()
+                    product_item.kw_productID = itemList.get('productId')
+                    # product_item.itemId = itemList.get('itemId')
+                    product_item.kw_productUrl = "https://wx.tuhu.cn/vue/wx/pages/tire/detail?_tab=0&productid=" + str(itemList.get('productId')) + "&variantid=26&activityid="
+                    product_item.text_productName = itemList.get('title')
+                    product_item.double_productPrice = itemList.get('price')
+                    product_item.bool_productShelves = True
+                    product_item.long_productPositiveRate = itemList.get('favourableRate')
+                    product_item.long_productCommentCount = itemList.get('commentNum')
+                    product_item.text_productBrandName = itemList.get('brand')
+                    yield product_item
+
+                    shop_name_task = ShopNameTaskItem()
+                    shop_name_task.productId = itemList.get('productId')
+                    shop_name_task.itemId = itemList.get('itemId')
+                    shop_name_task.city = request.City
+                    shop_name_task.cityId = request.CityId
+                    shop_name_task.province = request.Province
+                    shop_name_task.ProvinceId = request.ProvinceId
+                    shop_name_task.brand = itemList.get('brand')
+                    yield shop_name_task
+
+                    product_specifications_task = ProductSpecificationsTaskItem()
+                    product_specifications_task.productId = itemList.get('productId')
+                    product_specifications_task.itemId = itemList.get('itemId')
+                    yield product_specifications_task
+
+                    for page in range(1, 5):
+                        values = {"productId": productId, "page": page}
+                        db.add_smart("comment_word_task", values)
+
+                    product_id_list.remove(productId)
+                else:
+                    log.info('重复productId')
         except Exception as e:
             log.error(traceback.format_exc())
             metrics.emit_counter("price_Parse_Exception", count=1, classify="author_info")
             log.error(e)
             raise e
+        yield self.update_task_batch(request.task_id, 1)
 
     def exception_request(self, request, response):
         """
