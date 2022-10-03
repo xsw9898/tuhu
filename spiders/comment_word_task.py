@@ -59,11 +59,11 @@ class CommentWordTask(feapder.BatchSpider):
         try:
             data = response.json.get('Data')
             if data is None:
-                log.info("data is None! productid:", request.productid, " pageNumber:", request.pageNumber)
+                log.info("data is None! productid:", request.productId, " pageNumber:", request.pageNumber)
                 metrics.emit_counter("data_is_NO_data", count=1, classify="comment_word")
                 return False
             if data == []:
-                log.info("data is NO DATA! productid:", request.productid, " pageNumber:", request.pageNumber)
+                log.info("data is NO DATA! productid:", request.productId, " pageNumber:", request.pageNumber)
                 metrics.emit_counter("data_is_NO_data", count=1, classify="comment_word")
                 return False
             else:
