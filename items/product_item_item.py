@@ -27,7 +27,7 @@ class ProductItemItem(Item):
         self.double_productPrice = None  # 商品价格
         self.bool_productShelves = None  # 商品是否在架上
         self.long_productPositiveRate = None  # 好评度
-        self.long_commentCount = None # 评论数量
+        self.long_productCommentCount = None # 评论数量
         self.text_productBrandName = None  # 商品品牌名称
         self.object_prooductBranchPrpos = None  # 商品购买规格
         self.text_storeName = None  # 店铺名称
