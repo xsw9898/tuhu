@@ -61,10 +61,12 @@ class CommentWordTask(feapder.BatchSpider):
             if data is None:
                 log.info("data is None! productid:" + str(request.productId) + " pageNumber:" + str(request.pageNumber))
                 metrics.emit_counter("data_is_NO_data", count=1, classify="comment_word")
+                yield self.update_task_batch(request.task_id, -1)
                 return False
             if data == []:
                 log.info("data is NO DATA! productid:" + str(request.productId) + " pageNumber:" + str(request.pageNumber))
                 metrics.emit_counter("data_is_NO_data", count=1, classify="comment_word")
+                yield self.update_task_batch(request.task_id, 1)
                 return False
             else:
                 for commentdata in data:
@@ -92,8 +94,8 @@ class CommentWordTask(feapder.BatchSpider):
             raise e
 
 if __name__ == "__main__":
-    spider = CommentWordTask(
-        # task_id=1,
+    spider = CommentWordTask.to_DebugBatchSpider(
+        task_id=1,
         redis_key="tuhu:comment_word_task",  # redis中存放任务等信息的根key
         task_table="comment_word_task",  # mysql中的任务表
         task_keys=["id", "productId", "page"],  # 需要获取任务表里的字段名，可添加多个
