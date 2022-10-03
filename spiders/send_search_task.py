@@ -99,7 +99,7 @@ class SendSearchTask(feapder.BatchSpider):
                 if productId in product_id_list:
                     product_item = ProductItemItem()
                     product_item.kw_productID = itemList.get('productId')
-                    # product_item.itemId = itemList.get('itemId')
+                    product_item.itemId = itemList.get('itemId')
                     product_item.kw_productUrl = "https://wx.tuhu.cn/vue/wx/pages/tire/detail?_tab=0&productid=" + str(itemList.get('productId')) + "&variantid=26&activityid="
                     product_item.text_productName = itemList.get('title')
                     product_item.double_productPrice = itemList.get('price')
