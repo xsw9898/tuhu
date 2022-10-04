@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Created on 2022-09-30 16:39:25
+Created on 2022-10-04 13:55:07
 ---------
 @summary:
 ---------
@@ -27,9 +27,14 @@ class ProductItemItem(Item):
         self.double_productPrice = None  # 商品价格
         self.bool_productShelves = None  # 商品是否在架上
         self.long_productPositiveRate = None  # 好评度
-        self.long_productCommentCount = None # 评论数量
+        self.long_productCommentCount = None
         self.text_productBrandName = None  # 商品品牌名称
         self.object_prooductBranchPrpos = None  # 商品购买规格
         self.text_storeName = None  # 店铺名称
+        # self.kw_supplierDocType = [12]
+        # self.kw_retailPlatform = TUHU
+        # self.kw_supplier = bool
+        # self.kw_source = tuhu.cn
+        self.batch_date = None
         # self.create_time = current_timestamp()  # 创建时间
         # self.update_time = current_timestamp()  # 更新时间

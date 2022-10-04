@@ -85,6 +85,7 @@ class CommentWordTask(feapder.BatchSpider):
                     commentdata_item.long_likeCount = commentdata.get('VoteCount')
                     commentdata_item.kw_boughtTime = commentdata.get('OrderTime')
                     commentdata_item.kw_boughtCarType = commentdata.get('CarTypeDes')
+                    commentdata_item.batch_date = self.batch_date
                     yield commentdata_item
             yield self.update_task_batch(request.task_id, 1)
         except Exception as e:

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Created on 2022-09-30 20:04:51
+Created on 2022-10-04 13:54:49
 ---------
 @summary:
 ---------
@@ -26,14 +26,14 @@ class CommentdataItemItem(Item):
         self.long_score = None
         self.text_content = None
         self.text_referenceStoreName = None
-        # self.long_productCommentCount = None
         self.kw_cid = None
         self.kw_images = None
         self.bool_isAppendComment = None
-        self.bool_isComment = None
         self.long_commentCount = None
+        self.bool_isComment = None
         self.long_likeCount = None
         self.kw_boughtTime = None
         self.kw_boughtCarType = None
+        self.batch_date = None
         # self.create_time = current_timestamp()
         # self.update_time = current_timestamp()

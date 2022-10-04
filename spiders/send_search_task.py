@@ -108,6 +108,7 @@ class SendSearchTask(feapder.BatchSpider):
                     product_item.long_productPositiveRate = itemList.get('favourableRate')
                     product_item.long_productCommentCount = itemList.get('commentNum')
                     product_item.text_productBrandName = itemList.get('brand')
+                    product_item.batch_date = self.batch_date
                     yield product_item
 
                     shop_name_task = ShopNameTaskItem()
