@@ -116,6 +116,18 @@ def crawl_CommentWord(args):
     elif args == 3:
         spider.init_task()
 
+def crawl_sece_data():
+    """
+    重置7天前的任务状态
+    """
+    spider = get_data.SeveData(
+        redis_key="tuhu:seve_data",  # redis中存放任务等信息的根key
+    )
+
+    spider.start()
+
+
+
 if __name__ == "__main__":
     parser = ArgumentParser(description="xxx爬虫")
 
@@ -162,6 +174,13 @@ if __name__ == "__main__":
         help="评论爬虫",
         choices=[1, 2, 3],
         function=crawl_CommentWord,
+    )
+
+    parser.add_argument(
+        "--sece_data",
+        action="store_true",
+        help="保存数据",
+        function=crawl_sece_data,
     )
 
     parser.start()

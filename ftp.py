@@ -35,8 +35,10 @@ def sftp_upload(host, port, username, password, local, upload_remote_folder,
         sock = socks.socksocket()
         sock.set_proxy(
             proxy_type=socks.SOCKS5,
-            addr='http://xushaowei:xsw8319691@192.144.159.152',
-            port=9128
+            addr='192.144.159.152',
+            port=9080,
+            username='xushaowei',
+            password='xsw8319691'
         )
         sock.connect((host, port))
         sf = paramiko.Transport(sock)
@@ -102,7 +104,7 @@ def upload(upload_local, name):
     Date_Time = datetime.datetime.now().strftime('%Y%m%d')
     # 舆情 /regulation/20220406/video/bilibili/dataXX.zip
     # 用户： /regulation/20220406/video/bilibili/userXX.zip
-    upload_remote_folder = '/regulation/' + str(Date_Time) + '/ec/jiuxian.com'
+    upload_remote_folder = '/regulation/' + str(Date_Time) + '/ec/tuhu.cn'
     upload_remote_filename = name + '.zip'
     print('开始上传' + name)
     sftp_upload(host, port, username, password, upload_local,
@@ -113,7 +115,7 @@ def upload(upload_local, name):
 
 if __name__ == '__main__':
     Date_Time = datetime.datetime.now().strftime('%Y%m%d')
-    RESULTS_DIR = 'regulation/' + Date_Time + '/ec/tuhu.com'
+    RESULTS_DIR = 'regulation/' + Date_Time + '/ec/tuhu.cn'
     for i in range(1, 16):
         f1 = f'{RESULTS_DIR}/data_{i}.json'
         f2 = f'{RESULTS_DIR}/data_{i}.zip'

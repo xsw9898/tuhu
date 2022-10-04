@@ -1,5 +1,3 @@
-#!/usr/bin/python
-# -*- coding: UTF-8 -*-
 import datetime
 import json
 import os
@@ -13,7 +11,7 @@ from ftp import upload, file2zip
 
 class SeveData(feapder.Spider):
 
-    def get_date(self):
+    def start_requests(self):
         db = MysqlDB()
         Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
         batch_size = 5000
@@ -60,30 +58,34 @@ class SeveData(feapder.Spider):
                 # if commenttime > today_reduce_1:
                 self.seve_data(data)
         print('保存成功')
-#       upload_data()
+        self.upload_data()
 
     def seve_data(self, data):
         Date_Time = datetime.datetime.now().strftime('%Y%m%d')
-        RESULTS_DIR = 'regulation/' + Date_Time + '/ec/tuhu'
+        RESULTS_DIR = 'regulation/' + Date_Time + '/ec/tuhu.cn'
         data_path = f'{RESULTS_DIR}/data_0001.json'
         if os.path.exists(data_path):
             with open(data_path, 'a', encoding='utf-8') as f:
                 f.write('\r')
                 json.dump(data, open(data_path, 'a', encoding='utf-8'),
                           ensure_ascii=False)
+                f.flush()
+                f.close()
         else:
             exists(RESULTS_DIR) or os.makedirs(RESULTS_DIR)
             json.dump(data, open(data_path, 'w', encoding='utf-8'),
                       ensure_ascii=False)
             with open(data_path, 'a', encoding='utf-8') as f:
                 f.write('\r')
+                f.flush()
+                f.close()
         # self.upload_data()
 
     def upload_data(self):
         Date_Time = datetime.datetime.now().strftime('%Y%m%d')
-        RESULTS_DIR = 'regulation/' + Date_Time + '/ec/tuhu'
+        RESULTS_DIR = 'regulation/' + Date_Time + '/ec/tuhu.cn'
         for i in range(1, 16):
-            f1 = f'{RESULTS_DIR}/data_{i}.json'
+            f1 = f'{RESULTS_DIR}/data_000{i}.json'
             f2 = f'{RESULTS_DIR}/data_{i}.zip'
             if os.path.exists(f1):
                 file2zip(f2, f1)
@@ -110,9 +112,10 @@ class SeveData(feapder.Spider):
 
 if __name__ == "__main__":
     spider = SeveData(
-        redis_key="tuhu:seve_data",  # redis中存放任务等信息的根key
         # batch_interval=1,  # 批次周期 天为单位 若为小时 可写 1 / 24
-    )
+        redis_key="tuhu:seve_data",  # redis中存放任务等信息的根key
 
-    spider.get_date() # 保存
-    #spider.start() # 采集
+    )
+    # spider.start_monitor_task()  # 下发及监控任务
+    # spider.get_data() # 保存
+    spider.start() # 采集
