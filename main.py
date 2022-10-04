@@ -9,6 +9,7 @@ Created on 2022-09-30 11:48:56
 
 from feapder import ArgumentParser
 
+import get_data
 from spiders import *
 
 def crawl_SearchWord(args):
