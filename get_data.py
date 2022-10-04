@@ -15,8 +15,7 @@ class SeveData(feapder.Spider):
 
     def get_date(self):
         db = MysqlDB()
-        # Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
-        Date_Time = '2022-10-03'
+        Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
         batch_size = 5000
         total_count = self.get_total_count()
         if total_count <= 0:
@@ -95,8 +94,7 @@ class SeveData(feapder.Spider):
                 upload(f2, f3)
 
     def get_total_count(self):
-        # Date_Time = datetime.datetime.now().strftime('%Y-%m-%d')
-        Date_Time = '2022-10-03'
+        Date_Time = datetime.datetime.now().strftime('%Y-%m-%d')
         sql = f'''SELECT count(*)
                     FROM product_item a INNER JOIN commentdata_item b ON a.kw_productID = b.productId 
                     WHERE a.batch_date = "{Date_Time}" AND b.batch_date = "{Date_Time}"'''
