@@ -1,0 +1,120 @@
+#!/usr/bin/python
+# -*- coding: UTF-8 -*-
+import datetime
+import json
+import os
+from os.path import exists
+
+import feapder
+from feapder.db.mysqldb import MysqlDB
+
+from ftp import upload, file2zip
+
+
+class SeveData(feapder.Spider):
+
+    def get_date(self):
+        db = MysqlDB()
+        # Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
+        Date_Time = '2022-10-03'
+        batch_size = 5000
+        total_count = self.get_total_count()
+        if total_count <= 0:
+            return
+        toysl_page = total_count / batch_size
+        # start_time = datetime.datetime.now()
+        for i in range(int(toysl_page) + 1):
+            start = batch_size * i
+            sql = f'''SELECT a.kw_supplierDocType, a.kw_retailPlatform, a.kw_source, a.kw_supplier, a.kw_url, b.kw_nickName, b.date_publishedAt,
+                    b.long_score, b.text_content, a.text_storeName, b.text_referenceStoreName, a.long_productCommentCount, b.kw_cid, a.kw_productID,
+                    a.kw_productUrl, a.text_productName, a.double_productPrice, a.bool_productShelves, a.long_productPositiveRate, a.text_productBrandName,
+                    a.object_prooductBranchPrpos, b.kw_images, b.bool_isAppendComment, b.bool_isComment, b.long_commentCount, b.long_likeCount,
+                    b.kw_boughtTime, b.kw_boughtCarType
+                    FROM product_item a INNER JOIN commentdata_item b ON a.kw_productID = b.productId 
+                    WHERE a.batch_date = "{Date_Time}" AND b.batch_date = "{Date_Time}"
+                    LIMIT {batch_size} OFFSET {start}'''
+            datas = db.find(sql, to_json=True)
+            for data in datas:
+                append = data.get("bool_isAppendComment")
+                if append == 0:
+                    bool_isAppendComment = False
+                    data.update(bool_isAppendComment=bool_isAppendComment)
+                else:
+                    bool_isAppendComment = True
+                    data.update(bool_isAppendComment=bool_isAppendComment)
+                Comment = data.get("bool_isComment")
+                if Comment == 0:
+                    bool_isComment = False
+                    data.update(bool_isComment=bool_isComment)
+                else:
+                    bool_isComment = True
+                    data.update(bool_isComment=bool_isComment)
+                productShelves = data.get("bool_productShelves")
+                if productShelves == 0:
+                    bool_productShelves = False
+                    data.update(bool_productShelves=bool_productShelves)
+                else:
+                    bool_productShelves = True
+                    data.update(bool_productShelves=bool_productShelves)
+                # commenttime = data.get('date_publishedAt')
+                # today_reduce_1 = (datetime.datetime.now() + datetime.timedelta(days=-2)).strftime('%Y-%m-%d')
+                # if commenttime > today_reduce_1:
+                self.seve_data(data)
+        print('保存成功')
+#       upload_data()
+
+    def seve_data(self, data):
+        Date_Time = datetime.datetime.now().strftime('%Y%m%d')
+        RESULTS_DIR = 'regulation/' + Date_Time + '/ec/tuhu'
+        data_path = f'{RESULTS_DIR}/data_0001.json'
+        if os.path.exists(data_path):
+            with open(data_path, 'a', encoding='utf-8') as f:
+                f.write('\r')
+                json.dump(data, open(data_path, 'a', encoding='utf-8'),
+                          ensure_ascii=False)
+        else:
+            exists(RESULTS_DIR) or os.makedirs(RESULTS_DIR)
+            json.dump(data, open(data_path, 'w', encoding='utf-8'),
+                      ensure_ascii=False)
+            with open(data_path, 'a', encoding='utf-8') as f:
+                f.write('\r')
+        # self.upload_data()
+
+    def upload_data(self):
+        Date_Time = datetime.datetime.now().strftime('%Y%m%d')
+        RESULTS_DIR = 'regulation/' + Date_Time + '/ec/tuhu'
+        for i in range(1, 16):
+            f1 = f'{RESULTS_DIR}/data_{i}.json'
+            f2 = f'{RESULTS_DIR}/data_{i}.zip'
+            if os.path.exists(f1):
+                file2zip(f2, f1)
+        for i in range(1, 16):
+            f3 = f'data_{i}'
+            f2 = f'{RESULTS_DIR}/data_{i}.zip'
+            if os.path.exists(f2):
+                upload(f2, f3)
+
+    def get_total_count(self):
+        # Date_Time = datetime.datetime.now().strftime('%Y-%m-%d')
+        Date_Time = '2022-10-03'
+        sql = f'''SELECT count(*)
+                    FROM product_item a INNER JOIN commentdata_item b ON a.kw_productID = b.productId 
+                    WHERE a.batch_date = "{Date_Time}" AND b.batch_date = "{Date_Time}"'''
+        db = MysqlDB()
+        rst = db.find(sql)
+        counts = rst[0]
+        for count in counts:
+            if count is None:
+                return 0
+            return count
+
+
+
+if __name__ == "__main__":
+    spider = SeveData(
+        redis_key="tuhu:seve_data",  # redis中存放任务等信息的根key
+        # batch_interval=1,  # 批次周期 天为单位 若为小时 可写 1 / 24
+    )
+
+    spider.get_date() # 保存
+    #spider.start() # 采集

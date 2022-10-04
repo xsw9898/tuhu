@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-Created on 2022-10-04 13:55:07
+Created on 2022-10-04 14:42:38
 ---------
 @summary:
 ---------
@@ -22,6 +22,7 @@ class ProductItemItem(Item):
         # self.id = None
         self.kw_productID = None  # 商品ID
         self.itemId = None
+        self.kw_url = None
         self.kw_productUrl = None  # 商品Url
         self.text_productName = None  # 商品名称
         self.double_productPrice = None  # 商品价格
