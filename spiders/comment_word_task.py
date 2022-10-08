@@ -7,6 +7,7 @@ Created on 2022-09-30 19:09:08
 @author: Administrator
 """
 import datetime
+import time
 import traceback
 
 import feapder
@@ -18,6 +19,7 @@ from items.seve_data_state_task_item import SeveDataStateTaskItem
 
 
 class CommentWordTask(feapder.BatchSpider):
+
 
     def init_task(self):
         pass
@@ -96,6 +98,17 @@ class CommentWordTask(feapder.BatchSpider):
             log.error(e)
             raise e
 
+    def start_callback(self):
+        """
+        @summary: 程序开始的回调
+        ---------
+        ---------
+        @result: None
+        """
+        self.start_time = time.time()
+        log.info('程序开始了')
+        # pass
+
     def end_callback(self):
         """
         @summary: 程序结束的回调
@@ -103,15 +116,17 @@ class CommentWordTask(feapder.BatchSpider):
         ---------
         @result: None
         """
-
         Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
         sever_data_task = SeveDataStateTaskItem()
         sever_data_task.date = Date_Time
         yield sever_data_task
 
+        self.end_time = time.time()
+        print("耗时 {}".format(self.end_time - self.start_time))
+
 if __name__ == "__main__":
     spider = CommentWordTask.to_DebugBatchSpider(
-        task_id=1,
+        task_id=15477,
         redis_key="tuhu:comment_word_task",  # redis中存放任务等信息的根key
         task_table="comment_word_task",  # mysql中的任务表
         task_keys=["id", "productId", "page"],  # 需要获取任务表里的字段名，可添加多个
