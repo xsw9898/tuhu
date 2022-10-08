@@ -4,6 +4,8 @@
 # import sys
 #
 # # MYSQL
+import os
+
 MYSQL_IP = "192.168.31.29"
 MYSQL_PORT = 3306
 # MYSQL_IP = "xsw.erpai.vip"
@@ -38,13 +40,13 @@ REDISDB_DB = 8
 #
 # # 爬虫相关
 # # COLLECTOR
-# COLLECTOR_TASK_COUNT = 32  # 每次获取任务数量
+COLLECTOR_TASK_COUNT = 16  # 每次获取任务数量
 #
 # # SPIDER
-# SPIDER_THREAD_COUNT = 32  # 爬虫并发数
+SPIDER_THREAD_COUNT = 8  # 爬虫并发数
 # # 下载时间间隔 单位秒。 支持随机 如 SPIDER_SLEEP_TIME = [2, 5] 则间隔为 2~5秒之间的随机数，包含2和5
 # SPIDER_SLEEP_TIME = 0
-# SPIDER_MAX_RETRY_TIMES = 10  # 每个请求最大重试次数
+SPIDER_MAX_RETRY_TIMES = 8  # 每个请求最大重试次数
 # KEEP_ALIVE = False  # 爬虫是否常驻
 
 # # 浏览器渲染
@@ -93,7 +95,7 @@ REDISDB_DB = 8
 # PROXY_ENABLE = True
 #
 # # 随机headers
-# RANDOM_HEADERS = True
+RANDOM_HEADERS = True
 # # UserAgent类型 支持 'chrome', 'opera', 'firefox', 'internetexplorer', 'safari'，'mobile' 若不指定则随机类型
 # USER_AGENT_TYPE = "chrome"
 # # 默认使用的浏览器头
@@ -123,10 +125,10 @@ REDISDB_DB = 8
 # FEISHU_WARNING_USER = None  # 报警人 {"open_id":"ou_xxxxx", "name":"xxxx"} 或 [{"open_id":"ou_xxxxx", "name":"xxxx"}]
 # FEISHU_WARNING_ALL = False  # 是否提示所有人， 默认为False
 # # 邮件报警
-# EMAIL_SENDER = ""  # 发件人
-# EMAIL_PASSWORD = ""  # 授权码
-# EMAIL_RECEIVER = ""  # 收件人 支持列表，可指定多个
-# EMAIL_SMTPSERVER = "smtp.163.com"  # 邮件服务器 默认为163邮箱
+EMAIL_SENDER = "xushaowei_98@163.com"  # 发件人
+EMAIL_PASSWORD = "WDXGMIPDQSQTPDQB"  # 授权码
+EMAIL_RECEIVER = "383812679@qq.com"  # 收件人 支持列表，可指定多个
+EMAIL_SMTPSERVER = "smtp.163.com"  # 邮件服务器 默认为163邮箱
 # # 企业微信报警
 # WECHAT_WARNING_URL = ""  # 企业微信机器人api
 # WECHAT_WARNING_PHONE = ""  # 报警人 将会在群内@此人, 支持列表，可指定多人
@@ -136,17 +138,17 @@ REDISDB_DB = 8
 # WARNING_LEVEL = "DEBUG"  # 报警级别， DEBUG / INFO / ERROR
 # WARNING_FAILED_COUNT = 1000  # 任务失败数 超过WARNING_FAILED_COUNT则报警
 #
-# LOG_NAME = os.path.basename(os.getcwd())
-# LOG_PATH = "log/%s.log" % LOG_NAME  # log存储路径
-# LOG_LEVEL = "DEBUG"
-# LOG_COLOR = True  # 是否带有颜色
-# LOG_IS_WRITE_TO_CONSOLE = True  # 是否打印到控制台
-# LOG_IS_WRITE_TO_FILE = False  # 是否写文件
-# LOG_MODE = "w"  # 写文件的模式
-# LOG_MAX_BYTES = 10 * 1024 * 1024  # 每个日志文件的最大字节数
-# LOG_BACKUP_COUNT = 20  # 日志文件保留数量
-# LOG_ENCODING = "utf8"  # 日志文件编码
-# OTHERS_LOG_LEVAL = "ERROR"  # 第三方库的log等级
+LOG_NAME = os.path.basename(os.getcwd())
+LOG_PATH = "log/%s.log" % LOG_NAME  # log存储路径
+LOG_LEVEL = "INFO"
+LOG_COLOR = True  # 是否带有颜色
+LOG_IS_WRITE_TO_CONSOLE = True  # 是否打印到控制台
+LOG_IS_WRITE_TO_FILE = False  # 是否写文件
+LOG_MODE = "w"  # 写文件的模式
+LOG_MAX_BYTES = 10 * 1024 * 1024  # 每个日志文件的最大字节数
+LOG_BACKUP_COUNT = 20  # 日志文件保留数量
+LOG_ENCODING = "utf8"  # 日志文件编码
+OTHERS_LOG_LEVAL = "ERROR"  # 第三方库的log等级
 #
 # # 切换工作路径为当前项目路径
 # project_path = os.path.abspath(os.path.dirname(__file__))
