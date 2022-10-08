@@ -140,8 +140,6 @@ def crawl_sece_data(args):
         spider.start_monitor_task()
     elif args == 2:
         spider.start()
-    elif args == 3:
-        spider.init_task()
 
 
 

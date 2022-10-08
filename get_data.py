@@ -19,7 +19,7 @@ class SeveData(feapder.BatchSpider):
     def start_requests(self, task):
         id, date = task
         url = 'https://www.baidu.com/'
-        prox = 'socks5://xushaowei:xsw8319691@192.144.159.152:9080 '
+        prox = 'socks5://xushaowei:xsw8319691@192.144.159.152:9080'
         yield feapder.Request(url, task_id=id, date=date, proxy=prox)
 
     def parse(self, request, response):
