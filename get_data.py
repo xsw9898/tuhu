@@ -17,7 +17,7 @@ class SeveData(feapder.BatchSpider):
         id = task
         url = 'https://www.baidu.com/'
         prox = 'socks5://xushaowei:xsw8319691@192.144.159.152:9080'
-        yield feapder.Request(url, task_id=id, date=date, proxy=prox)
+        yield feapder.Request(url, task_id=id, proxy=prox)
 
     def parse(self, request, response):
         if response.status_code != 200:
@@ -99,7 +99,6 @@ class SeveData(feapder.BatchSpider):
                 f.write('\r')
                 f.flush()
                 f.close()
-        # self.upload_data()
 
     def upload_data(self):
         Date_Time = datetime.datetime.now().strftime('%Y%m%d')
