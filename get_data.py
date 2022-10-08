@@ -14,10 +14,10 @@ from ftp import upload, file2zip
 class SeveData(feapder.BatchSpider):
 
     def start_requests(self, task):
-        task_id, updata_time= task
+        id, update_time = task
         url = 'https://www.baidu.com/'
         prox = 'socks5://xushaowei:xsw8319691@192.144.159.152:9080'
-        yield feapder.Request(url, task_id=task_id, proxy=prox)
+        yield feapder.Request(url, task_id=id, proxy=prox)
 
     def parse(self, request, response):
         if response.status_code != 200:
@@ -131,7 +131,7 @@ class SeveData(feapder.BatchSpider):
 
 if __name__ == "__main__":
     spider = SeveData.to_DebugBatchSpider(
-        task_id=262,
+        task_id=1,
         # batch_interval=1,  # 批次周期 天为单位 若为小时 可写 1 / 24
         redis_key="tuhu:seve_data",  # redis中存放任务等信息的根key
         task_table="seve_data_state_task",  # mysql中的任务表
