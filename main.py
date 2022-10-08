@@ -196,7 +196,7 @@ if __name__ == "__main__":
         "--sece_data",
         type=int,
         nargs=1,
-        action="store_true",
+        help="保存上传爬虫",
         choices=[1, 2, 3],
         function=crawl_secedata,
     )
