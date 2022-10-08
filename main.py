@@ -45,6 +45,7 @@ def crawl_SendSearch(args):
         batch_record_table="search_item_task_batch_record",  # mysql中的批次记录表
         batch_name="关键词搜索",  # 批次名字
         batch_interval=1,  # 批次周期 天为单位 若为小时 可写 1 / 24
+        related_batch_record='search_word_task_batch_record'
     )
 
     if args == 1:
@@ -66,6 +67,7 @@ def crawl_ShopName(args):
         batch_record_table="shop_name_task_batch_record",  # mysql中的批次记录表
         batch_name="shop_name",  # 批次名字
         batch_interval=1,  # 批次周期 天为单位 若为小时 可写 1 / 24
+        related_batch_record='search_item_task_batch_record'
     )
 
     if args == 1:
@@ -87,6 +89,7 @@ def crawl_ProductSpecifications(args):
         batch_record_table="product_specifications_task_batch_record",  # mysql中的批次记录表
         batch_name="get_product_specifications",  # 批次名字
         batch_interval=1,  # 批次周期 天为单位 若为小时 可写 1 / 24
+        related_batch_record='search_item_task_batch_record'
     )
 
     if args == 1:
@@ -108,6 +111,7 @@ def crawl_CommentWord(args):
         batch_record_table="comment_word_task_batch_record",  # mysql中的批次记录表
         batch_name="comment_word_task",  # 批次名字
         batch_interval=1,  # 批次周期 天为单位 若为小时 可写 1 / 24
+        related_batch_record='shop_name_task_batch_record'
     )
 
     if args == 1:
@@ -119,7 +123,7 @@ def crawl_CommentWord(args):
 
 def crawl_sece_data():
     """
-    重置7天前的任务状态
+    保存数据
     """
     spider = get_data.SeveData(
         redis_key="tuhu:seve_data",  # redis中存放任务等信息的根key
