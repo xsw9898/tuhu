@@ -98,32 +98,6 @@ class CommentWordTask(feapder.BatchSpider):
             log.error(e)
             raise e
 
-    def start_callback(self):
-        """
-        @summary: 程序开始的回调
-        ---------
-        ---------
-        @result: None
-        """
-        self.start_time = time.time()
-        log.info('程序开始了')
-        # pass
-
-    def end_callback(self):
-        """
-        @summary: 程序结束的回调
-        ---------
-        ---------
-        @result: None
-        """
-        Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
-        sever_data_task = SeveDataStateTaskItem()
-        sever_data_task.date = Date_Time
-        yield sever_data_task
-
-        self.end_time = time.time()
-        print("耗时 {}".format(self.end_time - self.start_time))
-
 if __name__ == "__main__":
     spider = CommentWordTask.to_DebugBatchSpider(
         task_id=15477,
