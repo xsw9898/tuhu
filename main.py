@@ -140,8 +140,6 @@ def crawl_sece_data(args):
         spider.start_monitor_task()
     elif args == 2:
         spider.start()
-    elif args == 3:
-        spider.init_task()
 
 
 if __name__ == "__main__":
@@ -197,7 +195,7 @@ if __name__ == "__main__":
         type=int,
         nargs=1,
         action="store_true",
-        choices=[1, 2],
+        choices=[1, 2, 3],
         function=crawl_sece_data,
     )
 
