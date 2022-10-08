@@ -30,53 +30,53 @@ class SeveData(feapder.BatchSpider):
             metrics.emit_counter("response_is_none", count=1, classify="get_sever_data")
             yield self.update_task_batch(request.task_id, -1)
             return False
-        # db = MysqlDB()
-        # Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
-        # batch_size = 5000
-        # total_count = self.get_total_count()
-        # if total_count <= 0:
-        #     return
-        # toysl_page = total_count / batch_size
-        # # start_time = datetime.datetime.now()
-        # for i in range(int(toysl_page) + 1):
-        #     start = batch_size * i
-        #     sql = f'''SELECT a.kw_supplierDocType, a.kw_retailPlatform, a.kw_source, a.kw_supplier, a.kw_url, b.kw_nickName, b.date_publishedAt,
-        #             b.long_score, b.text_content, a.text_storeName, b.text_referenceStoreName, a.long_productCommentCount, b.kw_cid, a.kw_productID,
-        #             a.kw_productUrl, a.text_productName, a.double_productPrice, a.bool_productShelves, a.long_productPositiveRate, a.text_productBrandName,
-        #             a.object_prooductBranchPrpos, b.kw_images, b.bool_isAppendComment, b.bool_isComment, b.long_commentCount, b.long_likeCount,
-        #             b.kw_boughtTime, b.kw_boughtCarType
-        #             FROM product_item a INNER JOIN commentdata_item b ON a.kw_productID = b.productId
-        #             WHERE a.batch_date = "{Date_Time}" AND b.batch_date = "{Date_Time}"
-        #             LIMIT {batch_size} OFFSET {start}'''
-        #     datas = db.find(sql, to_json=True)
-        #     for data in datas:
-        #         append = data.get("bool_isAppendComment")
-        #         if append == 0:
-        #             bool_isAppendComment = False
-        #             data.update(bool_isAppendComment=bool_isAppendComment)
-        #         else:
-        #             bool_isAppendComment = True
-        #             data.update(bool_isAppendComment=bool_isAppendComment)
-        #         Comment = data.get("bool_isComment")
-        #         if Comment == 0:
-        #             bool_isComment = False
-        #             data.update(bool_isComment=bool_isComment)
-        #         else:
-        #             bool_isComment = True
-        #             data.update(bool_isComment=bool_isComment)
-        #         productShelves = data.get("bool_productShelves")
-        #         if productShelves == 0:
-        #             bool_productShelves = False
-        #             data.update(bool_productShelves=bool_productShelves)
-        #         else:
-        #             bool_productShelves = True
-        #             data.update(bool_productShelves=bool_productShelves)
-        #         # commenttime = data.get('date_publishedAt')
-        #         # today_reduce_1 = (datetime.datetime.now() + datetime.timedelta(days=-2)).strftime('%Y-%m-%d')
-        #         # if commenttime > today_reduce_1:
-        #         self.seve_data(data)
+        db = MysqlDB()
+        Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
+        batch_size = 5000
+        total_count = self.get_total_count()
+        if total_count <= 0:
+            return
+        toysl_page = total_count / batch_size
+        # start_time = datetime.datetime.now()
+        for i in range(int(toysl_page) + 1):
+            start = batch_size * i
+            sql = f'''SELECT a.kw_supplierDocType, a.kw_retailPlatform, a.kw_source, a.kw_supplier, a.kw_url, b.kw_nickName, b.date_publishedAt,
+                    b.long_score, b.text_content, a.text_storeName, b.text_referenceStoreName, a.long_productCommentCount, b.kw_cid, a.kw_productID,
+                    a.kw_productUrl, a.text_productName, a.double_productPrice, a.bool_productShelves, a.long_productPositiveRate, a.text_productBrandName,
+                    a.object_prooductBranchPrpos, b.kw_images, b.bool_isAppendComment, b.bool_isComment, b.long_commentCount, b.long_likeCount,
+                    b.kw_boughtTime, b.kw_boughtCarType
+                    FROM product_item a INNER JOIN commentdata_item b ON a.kw_productID = b.productId
+                    WHERE a.batch_date = "{Date_Time}" AND b.batch_date = "{Date_Time}"
+                    LIMIT {batch_size} OFFSET {start}'''
+            datas = db.find(sql, to_json=True)
+            for data in datas:
+                append = data.get("bool_isAppendComment")
+                if append == 0:
+                    bool_isAppendComment = False
+                    data.update(bool_isAppendComment=bool_isAppendComment)
+                else:
+                    bool_isAppendComment = True
+                    data.update(bool_isAppendComment=bool_isAppendComment)
+                Comment = data.get("bool_isComment")
+                if Comment == 0:
+                    bool_isComment = False
+                    data.update(bool_isComment=bool_isComment)
+                else:
+                    bool_isComment = True
+                    data.update(bool_isComment=bool_isComment)
+                productShelves = data.get("bool_productShelves")
+                if productShelves == 0:
+                    bool_productShelves = False
+                    data.update(bool_productShelves=bool_productShelves)
+                else:
+                    bool_productShelves = True
+                    data.update(bool_productShelves=bool_productShelves)
+                # commenttime = data.get('date_publishedAt')
+                # today_reduce_1 = (datetime.datetime.now() + datetime.timedelta(days=-2)).strftime('%Y-%m-%d')
+                # if commenttime > today_reduce_1:
+                self.seve_data(data)
         print('保存成功')
-        # self.upload_data()
+        self.upload_data()
         print('上传成功')
         yield self.update_task_batch(request.task_id, 1)
 
