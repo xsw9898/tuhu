@@ -121,7 +121,7 @@ def crawl_CommentWord(args):
     elif args == 3:
         spider.init_task()
 
-def crawl_sece_data(args):
+def crawl_secedata(args):
     """
     保存数据
     """
@@ -198,7 +198,7 @@ if __name__ == "__main__":
         nargs=1,
         action="store_true",
         choices=[1, 2, 3],
-        function=crawl_sece_data,
+        function=crawl_secedata,
     )
 
     parser.start()
