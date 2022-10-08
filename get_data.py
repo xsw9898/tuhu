@@ -14,10 +14,10 @@ from ftp import upload, file2zip
 class SeveData(feapder.BatchSpider):
 
     def start_requests(self, task):
-        id, = task
+        task_id, updata_time= task
         url = 'https://www.baidu.com/'
         prox = 'socks5://xushaowei:xsw8319691@192.144.159.152:9080'
-        yield feapder.Request(url, task_id=id, proxy=prox)
+        yield feapder.Request(url, task_id=task_id, proxy=prox)
 
     def parse(self, request, response):
         if response.status_code != 200:
@@ -138,7 +138,7 @@ if __name__ == "__main__":
         batch_record_table="seve_data_batch_record",  # mysql中的批次记录表
         batch_name="保存数据",  # 批次名字
         batch_interval=1,  # 批次时间 天为单位 若为小时 可写 1 / 24
-        task_keys=["id"],  # 需要获取任务表里的字段名，可添加多个
+        task_keys=["id", "update_time"],  # 需要获取任务表里的字段名，可添加多个
         task_state="state",  # mysql中任务状态字段
         related_batch_record="comment_word_task_batch_record"
 

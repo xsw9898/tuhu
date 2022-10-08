@@ -131,7 +131,7 @@ def crawl_secedata(args):
         batch_record_table="seve_data_batch_record",  # mysql中的批次记录表
         batch_name="保存数据",  # 批次名字
         batch_interval=1,  # 批次时间 天为单位 若为小时 可写 1 / 24
-        task_keys=["id"],  # 需要获取任务表里的字段名，可添加多个
+        task_keys=["id", "update_time"],  # 需要获取任务表里的字段名，可添加多个
         task_state="state",  # mysql中任务状态字段
         related_batch_record="comment_word_task_batch_record"
     )
