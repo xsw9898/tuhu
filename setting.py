@@ -19,7 +19,7 @@ MYSQL_IP = "192.168.31.65"
 MYSQL_PORT = 3306
 # MYSQL_IP = "ubuntu.erpai.vip"
 # MYSQL_PORT = 7306
-MYSQL_DB = "bilibili_crawler"
+MYSQL_DB = "tuhu"
 MYSQL_USER_NAME = "root"
 MYSQL_USER_PASS = "123456"
 #
