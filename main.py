@@ -121,20 +121,32 @@ def crawl_CommentWord(args):
     elif args == 3:
         spider.init_task()
 
-def crawl_sece_data():
+def crawl_sece_data(args):
     """
     保存数据
     """
     spider = get_data.SeveData(
         redis_key="tuhu:seve_data",  # redis中存放任务等信息的根key
+        task_table="seve_data_state_task",  # mysql中的任务表
+        batch_record_table="seve_data_batch_record",  # mysql中的批次记录表
+        batch_name="保存数据",  # 批次名字
+        batch_interval=1,  # 批次时间 天为单位 若为小时 可写 1 / 24
+        task_keys=["id", "date"],  # 需要获取任务表里的字段名，可添加多个
+        task_state="state",  # mysql中任务状态字段
+        related_batch_record="comment_word_task_batch_record"
     )
 
-    spider.start()
+    if args == 1:
+        spider.start_monitor_task()
+    elif args == 2:
+        spider.start()
+    elif args == 3:
+        spider.init_task()
 
 
 
 if __name__ == "__main__":
-    parser = ArgumentParser(description="xxx爬虫")
+    parser = ArgumentParser(description="途虎爬虫")
 
     parser.add_argument(
         "--crawl_SearchWord",
@@ -183,8 +195,10 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--sece_data",
+        type=int,
+        nargs=1,
         action="store_true",
-        help="保存数据",
+        choices=[1, 2],
         function=crawl_sece_data,
     )
 

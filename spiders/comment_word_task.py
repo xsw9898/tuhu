@@ -6,6 +6,7 @@ Created on 2022-09-30 19:09:08
 ---------
 @author: Administrator
 """
+import datetime
 import traceback
 
 import feapder
@@ -13,6 +14,7 @@ from feapder.utils import metrics
 from feapder.utils.log import log
 
 from items.commentdata_item_item import CommentdataItemItem
+from items.seve_data_state_task_item import SeveDataStateTaskItem
 
 
 class CommentWordTask(feapder.BatchSpider):
@@ -93,6 +95,19 @@ class CommentWordTask(feapder.BatchSpider):
             metrics.emit_counter("price_Parse_Exception", count=1, classify="author_info")
             log.error(e)
             raise e
+
+    def end_callback(self):
+        """
+        @summary: 程序结束的回调
+        ---------
+        ---------
+        @result: None
+        """
+
+        Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
+        sever_data_task = SeveDataStateTaskItem()
+        sever_data_task.date = Date_Time
+        yield sever_data_task
 
 if __name__ == "__main__":
     spider = CommentWordTask.to_DebugBatchSpider(
