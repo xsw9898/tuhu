@@ -82,7 +82,8 @@ class SeveData(feapder.BatchSpider):
                     # if commenttime > today_reduce_1:
                     self.seve_data(data)
             print('保存成功')
-            self.upload_data()
+            # self.upload_data()
+            print('上传成功')
             yield self.update_task_batch(request.task_id, 1)
 
     def seve_data(self, data):
