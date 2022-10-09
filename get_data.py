@@ -51,7 +51,9 @@ class SeveData(feapder.BatchSpider):
                     WHERE a.batch_date = "{Date_Time}" AND b.batch_date = "{Date_Time}"
                     LIMIT {batch_size} OFFSET {start}'''
             datas = db.find(sql, to_json=True)
+            aaa = 0
             for data in datas:
+                aaa += 1
                 append = data.get("bool_isAppendComment")
                 if append == 0:
                     bool_isAppendComment = False
@@ -77,6 +79,7 @@ class SeveData(feapder.BatchSpider):
                 # today_reduce_1 = (datetime.datetime.now() + datetime.timedelta(days=-2)).strftime('%Y-%m-%d')
                 # if commenttime > today_reduce_1:
                 self.seve_data(data)
+            log.info('get_jiuxian_json finished ' + str(aaa) + ' count ' + str(i))
         log.info('保存数据成功')
         log.info('开始切割文件')
         Date_Time_file = datetime.datetime.now().strftime('%Y%m%d')
