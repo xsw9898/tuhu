@@ -36,7 +36,7 @@ class SeveData(feapder.BatchSpider):
         batch_size = 5000
         total_count = self.get_total_count()
         if total_count <= 0:
-            return
+            return False
         toysl_page = total_count / batch_size
         # start_time = datetime.datetime.now()
         log.info('开始保存数据')
@@ -77,9 +77,37 @@ class SeveData(feapder.BatchSpider):
                 # today_reduce_1 = (datetime.datetime.now() + datetime.timedelta(days=-2)).strftime('%Y-%m-%d')
                 # if commenttime > today_reduce_1:
                 self.seve_data(data)
-        print('保存成功')
+        log.info('保存数据成功')
+        log.info('开始切割文件')
+        Date_Time_file = datetime.datetime.now().strftime('%Y%m%d')
+        filename = Date_Time.replace('-', '')
+        RESULTS_DIR = 'regulation/' + Date_Time_file + '/ec/tuhu.cn/'
+        data_seve = RESULTS_DIR + 'data_' + filename + '_'
+        data_path = f'{RESULTS_DIR}/data_0001.json'
+
+        with open(data_path, 'r', encoding='utf-8') as f1:
+            # ll = [json.loads(line) for line in f1.readlines()]
+            ll = []
+            line1 = f1.readline()
+            ll.append(json.loads(line1))
+            while line1 is not None and line1 != '':
+                line1 = f1.readline()
+                if len(line1) > 2:
+                    ll.append(json.loads(line1))
+            f1.flush()
+            # time.sleep(5)
+            log.info('数据总量:' + str(len(ll)))
+            size_of_the_split = 100000
+            total = len(ll) // size_of_the_split
+
+            for i in range(0, total + 1):
+                for datas in ll[i * size_of_the_split:(i + 1) * size_of_the_split]:
+                    json_str = json.dumps(datas, ensure_ascii=False)
+                    with open(data_seve + str(i + 1) + ".json", 'a', encoding='utf-8') as f:
+                        f.write(json_str)
+                        f.write('\n')
+        log.info('切割文件成功')
         self.upload_data()
-        print('上传成功')
         yield self.update_task_batch(request.task_id, 1)
 
     def seve_data(self, data):
