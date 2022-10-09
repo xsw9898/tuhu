@@ -30,6 +30,7 @@ class SeveData(feapder.BatchSpider):
             metrics.emit_counter("response_is_none", count=1, classify="get_sever_data")
             yield self.update_task_batch(request.task_id, -1)
             return False
+        log.info('代理验证成功')
         db = MysqlDB()
         Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
         batch_size = 5000
@@ -38,6 +39,7 @@ class SeveData(feapder.BatchSpider):
             return
         toysl_page = total_count / batch_size
         # start_time = datetime.datetime.now()
+        log.info('开始保存数据')
         for i in range(int(toysl_page) + 1):
             start = batch_size * i
             sql = f'''SELECT a.kw_supplierDocType, a.kw_retailPlatform, a.kw_source, a.kw_supplier, a.kw_url, b.kw_nickName, b.date_publishedAt,
