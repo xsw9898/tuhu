@@ -134,13 +134,13 @@ class SeveData(feapder.BatchSpider):
         Date_Time = datetime.datetime.now().strftime('%Y%m%d')
         RESULTS_DIR = 'regulation/' + Date_Time + '/ec/tuhu.cn'
         for i in range(1, 16):
-            f1 = f'{RESULTS_DIR}/data_000{i}.json'
-            f2 = f'{RESULTS_DIR}/data_{i}.zip'
+            f1 = f'{RESULTS_DIR}/data_{Date_Time}_{i}.json'
+            f2 = f'{RESULTS_DIR}/data_{Date_Time}_{i}.zip'
             if os.path.exists(f1):
                 file2zip(f2, f1)
         for i in range(1, 16):
-            f3 = f'data_{i}'
-            f2 = f'{RESULTS_DIR}/data_{i}.zip'
+            f3 = f'data_{Date_Time}_{i}'
+            f2 = f'{RESULTS_DIR}/data_{Date_Time}_{i}.zip'
             if os.path.exists(f2):
                 upload(f2, f3)
 
