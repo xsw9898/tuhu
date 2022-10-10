@@ -82,12 +82,6 @@ class SeveData(feapder.BatchSpider):
                 self.seve_data(data)
             log.info('get_jiuxian_json finished ' + str(aaa) + ' count ' + str(i))
         log.info('保存数据成功')
-
-        var = 1
-        while var == 1:  # 该条件永远为true，循环将无限执行下去
-            time.sleep(5)
-            print("You entered: ", var)
-
         log.info('开始切割文件')
         Date_Time_file = datetime.datetime.now().strftime('%Y%m%d')
         filename = Date_Time.replace('-', '')
