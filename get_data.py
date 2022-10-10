@@ -31,10 +31,6 @@ class SeveData(feapder.BatchSpider):
             metrics.emit_counter("response_is_none", count=1, classify="get_sever_data")
             yield self.update_task_batch(request.task_id, -1)
             return False
-        var = 1
-        while var == 1:  # 该条件永远为true，循环将无限执行下去
-            time.sleep(5)
-            print("You entered: ", var)
         log.info('代理验证成功')
         db = MysqlDB()
         Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
