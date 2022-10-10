@@ -10,7 +10,7 @@ from feapder.utils import metrics
 from feapder.utils.log import log
 
 from ftp import upload, file2zip
-
+db = MysqlDB()
 
 class SeveData(feapder.BatchSpider):
 
@@ -32,7 +32,6 @@ class SeveData(feapder.BatchSpider):
             yield self.update_task_batch(request.task_id, -1)
             return False
         log.info('代理验证成功')
-        db = MysqlDB()
         Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
         batch_size = 5000
         total_count = self.get_total_count()
@@ -82,13 +81,25 @@ class SeveData(feapder.BatchSpider):
                 self.seve_data(data)
             log.info('get_jiuxian_json finished ' + str(aaa) + ' count ' + str(i))
         log.info('保存数据成功')
+
+        RESULTS_DIR = 'regulation/' + Date_Time.replace('-', '') + '/ec/tuhu.cn'
+        data_path = f'{RESULTS_DIR}/data_0001.json'
+        file_lists = self.file_count(data_path)
+        file_size = self.get_FileSize(data_path)
+        file_size = str(file_size) + 'MB'
+        file_Create_Time = self.get_FileCreateTime(data_path)
+        file_name = self.get_file_name(data_path)
+        file_suffix = self.get_file_suffix(data_path)
+        table = 'file_state'
+        data = {"FileName": file_name, "FileLines": file_lists, "FileSize": file_size, "FileFormat": file_suffix, "FileCreateTime": file_Create_Time}
+        db.add_smart(table, data)
+
         log.info('开始切割文件')
         Date_Time_file = datetime.datetime.now().strftime('%Y%m%d')
         filename = Date_Time.replace('-', '')
         RESULTS_DIR = 'regulation/' + Date_Time_file + '/ec/tuhu.cn/'
         data_seve = RESULTS_DIR + 'data_' + filename + '_'
         data_path = f'{RESULTS_DIR}/data_0001.json'
-
         with open(data_path, 'r', encoding='utf-8') as f1:
             # ll = [json.loads(line) for line in f1.readlines()]
             ll = []
@@ -110,6 +121,16 @@ class SeveData(feapder.BatchSpider):
                     with open(data_seve + str(i + 1) + ".json", 'a', encoding='utf-8') as f:
                         f.write(json_str)
                         f.write('\n')
+                file_lists = self.file_count(data_seve + str(i + 1) + ".json")
+                file_size = self.get_FileSize(data_seve + str(i + 1) + ".json")
+                file_size = str(file_size) + 'MB'
+                file_Create_Time = self.get_FileCreateTime(data_seve + str(i + 1) + ".json")
+                file_name = self.get_file_name(data_seve + str(i + 1) + ".json")
+                file_suffix = self.get_file_suffix(data_seve + str(i + 1) + ".json")
+                table = 'file_state'
+                data = {"FileName": file_name, "FileLines": file_lists, "FileSize": file_size,
+                        "FileFormat": file_suffix, "FileCreateTime": file_Create_Time}
+                db.add_smart(table, data)
         log.info('切割文件成功')
         self.upload_data()
         yield self.update_task_batch(request.task_id, 1)
@@ -142,10 +163,23 @@ class SeveData(feapder.BatchSpider):
             f2 = f'{RESULTS_DIR}/data_{Date_Time}_{i}.zip'
             if os.path.exists(f1):
                 file2zip(f2, f1)
+            try:
+                file_size = self.get_FileSize(f2)
+                file_size = str(file_size) + 'MB'
+                file_Create_Time = self.get_FileCreateTime(f2)
+                file_name = self.get_file_name(f2)
+                file_suffix = self.get_file_suffix(f2)
+                table = 'file_state'
+                data = {"FileName": file_name, "FileSize": file_size,
+                        "FileFormat": file_suffix, "FileCreateTime": file_Create_Time}
+                db.add_smart(table, data)
+            except IOError:
+                continue
         for i in range(1, 16):
             f3 = f'data_{Date_Time}_{i}'
             f2 = f'{RESULTS_DIR}/data_{Date_Time}_{i}.zip'
             if os.path.exists(f2):
+                # log.info('这是上传')
                 upload(f2, f3)
 
     def get_total_count(self):
@@ -153,7 +187,6 @@ class SeveData(feapder.BatchSpider):
         sql = f'''SELECT count(*)
                     FROM product_item a INNER JOIN commentdata_item b ON a.kw_productID = b.productId 
                     WHERE a.batch_date = "{Date_Time}" AND b.batch_date = "{Date_Time}"'''
-        db = MysqlDB()
         rst = db.find(sql)
         counts = rst[0]
         for count in counts:
@@ -161,6 +194,38 @@ class SeveData(feapder.BatchSpider):
                 return 0
             return count
 
+    def TimeStampToTime(self, timestamp):
+        timeStruct = time.localtime(timestamp)
+        return time.strftime('%Y-%m-%d %H:%M:%S', timeStruct)
+
+    # 获取文件行数
+    def file_count(self, file_name):
+        lines = 0
+        for _ in open(file_name, 'r', encoding='UTF-8'):
+            lines += 1
+        return lines
+
+    # 获取文件格式及文件名
+    def get_file_suffix(self, file_name):
+        split_list = os.path.splitext(file_name)
+        file_suffix = split_list[-1]
+        return file_suffix
+
+    #获取文件名
+    def get_file_name(self, file_name):
+        file_name_pre = os.path.basename(file_name)
+        return file_name_pre
+
+    # 获取文件大小
+    def get_FileSize(self,filePath):
+        fsize = os.path.getsize(filePath)
+        fsize = fsize / float(1024 * 1024)
+        return round(fsize, 2)
+
+    # 获取文件创建时间
+    def get_FileCreateTime(self, filePath):
+        t = os.path.getctime(filePath)
+        return self.TimeStampToTime(t)
 
 
 if __name__ == "__main__":
