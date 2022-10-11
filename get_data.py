@@ -36,6 +36,7 @@ class SeveData(feapder.BatchSpider):
         batch_size = 5000
         total_count = self.get_total_count()
         if total_count <= 0:
+            log.info('没有数据')
             return False
         toysl_page = total_count / batch_size
         # start_time = datetime.datetime.now()
