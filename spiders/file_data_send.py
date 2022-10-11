@@ -7,10 +7,12 @@ Created on 2022-10-10 18:12:12
 @author: Administrator
 """
 import datetime
+import json
 import smtplib
 from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import feapder
+import requests
 from feapder.db.mysqldb import MysqlDB
 from feapder.utils.log import log
 
@@ -58,15 +60,30 @@ class FileDataSend(feapder.AirSpider):
             server.login(sender, password)
             server.sendmail(msg['From'], msg['To'].split(','), msg.as_string())
             log.info('发送成功')
-            # server.quit()
+            server.quit()
 
         except smtplib.SMTPException as e:
             log.error('error', e)
 
-        yield feapder.Request("https://www.baidu.com")
+        token = 'cc22518dfeb84894934218cf7903e73f'  # 在pushplus网站中可以找到
+        title = '数据文件情况'  # 改成你要的标题内容
+        content = datafiles  # 改成你要的正文内容
+        url = 'http://www.pushplus.plus/send/'
+        data = {
+            "token": token,
+            "title": title,
+            "content": content
+        }
+        body = json.dumps(data).encode(encoding='utf-8')
+        headers = {'Content-Type': 'application/json'}
+        # requests.post(url, data=data)
+
+        yield feapder.Request(url, data=body, headers=headers)
 
     def parse(self, request, response):
-        pass
+        data = response.json
+        log.info(data.get('msg'))
+
 
 
 
