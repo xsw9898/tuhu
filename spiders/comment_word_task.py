@@ -94,9 +94,32 @@ class CommentWordTask(feapder.BatchSpider):
             yield self.update_task_batch(request.task_id, 1)
         except Exception as e:
             log.error(traceback.format_exc())
-            metrics.emit_counter("price_Parse_Exception", count=1, classify="author_info")
+            metrics.emit_counter("price_Parse_Exception", count=1, classify="comment_word")
             log.error(e)
             raise e
+
+    def exception_request(self, request, response):
+        """
+        @summary: 请求或者parser里解析出异常的request
+        ---------
+        @param request:
+        @param response:
+        ---------
+        @result: request / callback / None (返回值必须可迭代)
+        """
+        metrics.emit_counter("exception_request", count=1, classify="comment_word")
+        pass
+
+    def failed_request(self, request, response):
+        """
+        @summary: 超过最大重试次数的request
+        ---------
+        @param request:
+        ---------
+        @result: request / item / callback / None (返回值必须可迭代)
+        """
+        metrics.emit_counter("failed_request", count=1, classify="comment_word")
+        yield self.update_task_batch(request.task_id, -1)
 
 if __name__ == "__main__":
     spider = CommentWordTask.to_DebugBatchSpider(

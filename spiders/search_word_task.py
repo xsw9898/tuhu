@@ -74,6 +74,29 @@ class SearchWordTask(feapder.BatchSpider):
                     metrics.emit_counter("keyword_success", count=1, classify="search_word")
         yield self.update_task_batch(request.task_id, 1)
 
+    def exception_request(self, request, response):
+        """
+        @summary: 请求或者parser里解析出异常的request
+        ---------
+        @param request:
+        @param response:
+        ---------
+        @result: request / callback / None (返回值必须可迭代)
+        """
+        metrics.emit_counter("exception_request", count=1, classify="search_word")
+        pass
+
+    def failed_request(self, request, response):
+        """
+        @summary: 超过最大重试次数的request
+        ---------
+        @param request:
+        ---------
+        @result: request / item / callback / None (返回值必须可迭代)
+        """
+        metrics.emit_counter("failed_request", count=1, classify="search_word")
+        yield self.update_task_batch(request.task_id, -1)
+
 if __name__ == "__main__":
     spider = SearchWordTask.to_DebugBatchSpider(
         task_id=1,

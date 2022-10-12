@@ -86,7 +86,7 @@ class ShopNameTask(feapder.BatchSpider):
                 yield feapder.Request(urltext, callback=self.parse_shop_name, task_id=request.task_id, itemId=request.itemId, productId=request.productId, download_midware=self.download_midware1)
         except Exception as e:
             log.error(traceback.format_exc())
-            metrics.emit_counter("price_Parse_Exception", count=1, classify="author_info")
+            metrics.emit_counter("price_Parse_Exception", count=1, classify="shop_name_word")
             log.error(e)
             raise e
 
@@ -121,7 +121,7 @@ class ShopNameTask(feapder.BatchSpider):
             yield self.update_task_batch(request.task_id, 1)
         except Exception as e:
             log.error(traceback.format_exc())
-            metrics.emit_counter("price_Parse_Exception", count=1, classify="author_info")
+            metrics.emit_counter("price_Parse_Exception", count=1, classify="shop_name_word")
             log.error(e)
             raise e
 
@@ -146,6 +146,29 @@ class ShopNameTask(feapder.BatchSpider):
             "accept-encoding": "gzip"
         }
         return request
+
+    def exception_request(self, request, response):
+        """
+        @summary: 请求或者parser里解析出异常的request
+        ---------
+        @param request:
+        @param response:
+        ---------
+        @result: request / callback / None (返回值必须可迭代)
+        """
+        metrics.emit_counter("exception_request", count=1, classify="shop_name_word")
+        pass
+
+    def failed_request(self, request, response):
+        """
+        @summary: 超过最大重试次数的request
+        ---------
+        @param request:
+        ---------
+        @result: request / item / callback / None (返回值必须可迭代)
+        """
+        metrics.emit_counter("failed_request", count=1, classify="shop_name_word")
+        yield self.update_task_batch(request.task_id, -1)
 
 if __name__ == "__main__":
     spider = ShopNameTask.to_DebugBatchSpider(

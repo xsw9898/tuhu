@@ -72,7 +72,8 @@ class FileDataSend(feapder.AirSpider):
         data = {
             "token": token,
             "title": title,
-            "content": content
+            "content": content,
+            "topic": "file_data_inter"
         }
         body = json.dumps(data).encode(encoding='utf-8')
         headers = {'Content-Type': 'application/json'}
