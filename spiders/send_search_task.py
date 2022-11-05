@@ -86,6 +86,11 @@ class SendSearchTask(feapder.BatchSpider):
             product_id_list = set()
             data = response.json
             itemLists = data.get('data').get('itemList')
+            if itemLists is None or len(itemLists) == 0:
+                log.info('itemLists is None or itemLists is not data')
+                metrics.emit_counter("itemLists is None or null", count=1, classify="send_search_word")
+                yield self.update_task_batch(request.task_id, 1)
+                return False
             for productIdList in itemLists:
                 productId = productIdList.get('productId')
                 if productId is not None:
