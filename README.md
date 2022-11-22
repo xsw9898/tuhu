@@ -1,6 +1,18 @@
 # xxx爬虫文档
 ## 调研
+    https://mkt-gateway.tuhu.cn/mlp-product-search-api/search/api/domain
+    商品详情API
     
+    https://cl-gateway.tuhu.cn/cl-tire-site/tireDetail/getTireDetail
+    店铺 pattern
+    https://api.tuhu.cn/Product/GetTireFlagShip?brand=普利司通/Bridgestone&pattern=EP150
+    店铺名称 api
+
+    https://cl-gateway.tuhu.cn/cl-tire-site/tireDetail/getTireSpecification
+    商品规格 API
+
+    https://api.tuhu.cn/Comment/GetProductComments?commentType=0&pageNumber={page}&productId={productId}
+    商品评论 API
 ## 数据库设计
     search_word_task
     获取关键字种子

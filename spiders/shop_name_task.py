@@ -82,8 +82,8 @@ class ShopNameTask(feapder.BatchSpider):
             else:
                 pattern = data.get('product').get('pattern')
                 url = f'https://api.tuhu.cn/Product/GetTireFlagShip?brand={str(request.brand)}&pattern={str(pattern)}'
-                urltext = 'https://api.tuhu.cn/Product/GetTireFlagShip?brand=普利司通/Bridgestone&pattern=EP150'
-                yield feapder.Request(urltext, callback=self.parse_shop_name, task_id=request.task_id, itemId=request.itemId, productId=request.productId, download_midware=self.download_midware1)
+                # urltext = 'https://api.tuhu.cn/Product/GetTireFlagShip?brand=普利司通/Bridgestone&pattern=EP150'
+                yield feapder.Request(url, callback=self.parse_shop_name, task_id=request.task_id, itemId=request.itemId, productId=request.productId, download_midware=self.download_midware1)
         except Exception as e:
             log.error(traceback.format_exc())
             metrics.emit_counter("price_Parse_Exception", count=1, classify="shop_name_word")
