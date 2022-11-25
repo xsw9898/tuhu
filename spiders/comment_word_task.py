@@ -31,16 +31,17 @@ class CommentWordTask(feapder.BatchSpider):
 
     def download_midware(self, request):
         request.headers = {
-                "user-agent": "Dalvik/2.1.0 (Linux; U; Android 8.1.0; Pixel Build/OPM4.171019.021.P1) tuhuAndroid 6.11.1",
-                "authorization": "Bearer null",
-                "api_level": "1",
-                "versionnumber": "6.11.1",
-                "versioncode": "252",
-                "refer": "/tire/item/comments/list",
-                "pv": "/tire/item/comments",
-                "metadata": "",
-                "channeltype": "android",
-                "accept-encoding": "gzip"
+                # "user-agent": "Dalvik/2.1.0 (Linux; U; Android 8.1.0; Pixel Build/OPM4.171019.021.P1) tuhuAndroid 6.11.1",
+                # "authorization": "Bearer null",
+                # "api_level": "1",
+                # "versionnumber": "6.11.1",
+                # "versioncode": "252",
+                # "refer": "/tire/item/comments/list",
+                # "pv": "/tire/item/comments",
+                # "metadata": "",
+                # "channeltype": "android",
+                # "accept-encoding": "gzip"
+                "Host": "api.tuhu.cn"
             }
         return request
 
@@ -123,7 +124,7 @@ class CommentWordTask(feapder.BatchSpider):
 
 if __name__ == "__main__":
     spider = CommentWordTask.to_DebugBatchSpider(
-        task_id=15477,
+        task_id=145463,
         redis_key="tuhu:comment_word_task",  # redis中存放任务等信息的根key
         task_table="comment_word_task",  # mysql中的任务表
         task_keys=["id", "productId", "page"],  # 需要获取任务表里的字段名，可添加多个
