@@ -175,7 +175,7 @@ if __name__ == "__main__":
     )
 
     parser.add_argument(
-        "--ProductSpecifications",
+        "--crawl_ProductSpecifications",
         type=int,
         nargs=1,
         help="产品规格爬虫",
