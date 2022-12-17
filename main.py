@@ -184,7 +184,7 @@ if __name__ == "__main__":
     )
 
     parser.add_argument(
-        "--CommentWord",
+        "--crawl_CommentWord",
         type=int,
         nargs=1,
         help="评论爬虫",
@@ -193,7 +193,7 @@ if __name__ == "__main__":
     )
 
     parser.add_argument(
-        "--sece_data",
+        "--crawl_secedata",
         type=int,
         nargs=1,
         help="保存上传爬虫",
