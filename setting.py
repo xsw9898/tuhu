@@ -12,7 +12,7 @@ MYSQL_PORT = 3306
 # MYSQL_PORT = 4155
 MYSQL_DB = "tuhu"
 MYSQL_USER_NAME = "root"
-MYSQL_USER_PASS = "xsw8319691"
+MYSQL_USER_PASS = "123456"
 #
 # # MONGODB
 # MYSQL_IP = "192.168.31.65"
@@ -27,7 +27,7 @@ MYSQL_USER_PASS = "xsw8319691"
 # # ip:port 多个可写为列表或者逗号隔开 如 ip1:port1,ip2:port2 或 ["ip1:port1", "ip2:port2"]
 REDISDB_IP_PORTS = "192.168.31.29:6379"
 # REDISDB_IP_PORTS = "xsw.erpai.vip:7379"
-REDISDB_USER_PASS = ""
+REDISDB_USER_PASS = "qym3673"
 REDISDB_DB = 8
 
 # REDISDB_IP_PORTS = "192.168.31.65:6379"
