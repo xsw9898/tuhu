@@ -11,7 +11,7 @@ import os
 import zipfile
 
 import socks
-from feapder.utils import log
+from feapder.utils.log import log
 
 
 def file2zip(zip_file_name: str, file_name: str):
