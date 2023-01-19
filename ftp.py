@@ -53,7 +53,7 @@ def sftp_upload(host, port, username, password, local, upload_remote_folder,
         log.info(local)
         log.info(upload_remote_folder)
         log.info(upload_remote_filename)
-        # sftp.put(local, upload_remote_filename, log.info("upload success."))
+        sftp.put(local, upload_remote_filename, log.info("upload success."))
     except Exception as e:
         log.info('upload error.', local, e)
     finally:
