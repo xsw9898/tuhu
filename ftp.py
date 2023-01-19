@@ -11,6 +11,7 @@ import os
 import zipfile
 
 import socks
+from feapder.utils import log
 
 
 def file2zip(zip_file_name: str, file_name: str):
@@ -49,12 +50,12 @@ def sftp_upload(host, port, username, password, local, upload_remote_folder,
         except IOError:
             mkdir_p(sftp, upload_remote_folder)  # Create remote_path
             sftp.chdir(upload_remote_folder)
-        print(local)
-        print(upload_remote_folder)
-        print(upload_remote_filename)
-        sftp.put(local, upload_remote_filename, print("upload success."))
+        log.info(local)
+        log.info(upload_remote_folder)
+        log.info(upload_remote_filename)
+        # sftp.put(local, upload_remote_filename, log.info("upload success."))
     except Exception as e:
-        print('upload error.', local, e)
+        log.info('upload error.', local, e)
     finally:
         if sf is not None:
             sf.close()
@@ -91,7 +92,7 @@ def sftp_download(host, port, username, password, local, remote):
         else:
             sftp.get(remote, local)  # 下载文件
     except Exception:
-        print('download exception:')
+        log.info('download exception:')
     sf.close()
 
 
@@ -106,11 +107,11 @@ def upload(upload_local, name):
     # 用户： /regulation/20220406/video/bilibili/userXX.zip
     upload_remote_folder = '/regulation/' + str(Date_Time) + '/ec/tuhu.cn'
     upload_remote_filename = name + '.zip'
-    print('开始上传' + name)
+    log.info('开始上传' + name)
     sftp_upload(host, port, username, password, upload_local,
                 upload_remote_folder,
                 upload_remote_filename)  # 上传注意，upload_local现在设置的是本地文件名，如果是指成文件夹sftp_upload会把整个文件夹的内容全部上传到服务器端，upload_remote只是的是上传到远程ftp服务器下绝对路径及文件名，如果sftp_upload设置的是目录upload_remote也要设置成目录，
-    print('上传成功')
+    log.info('上传成功')
 
 
 if __name__ == '__main__':
