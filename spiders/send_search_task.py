@@ -29,40 +29,66 @@ class SendSearchTask(feapder.BatchSpider):
 
     def start_requests(self, task):
         id, target, offset, orderType, Province, ProvinceId, City, CityId =task
-        url = 'https://mkt-gateway.tuhu.cn/mlp-product-search-api/search/api/domain'
+        # url = 'https://mkt-gateway.tuhu.cn/mlp-product-search-api/search/api/domain'
+        # 20230209
+        url = 'https://mkt-gateway.tuhu.cn/mlp-product-search-api/search/api/newDomain'
         yield feapder.Request(url, task_id=id, target=target, offset=offset, orderType=orderType, Province=Province, ProvinceId=ProvinceId, City=City, CityId=CityId)
 
     def download_midware(self, request):
+        # request.headers = {
+        #                 "accept": "application/json",
+        #                 "authtype": "oauth",
+        #                 "user-agent": "Dalvik/2.1.0 (Linux; U; Android 8.1.0; Pixel Build/OPM4.171019.021.P1) tuhuAndroid 6.11.1",
+        #                 # "mid": "2YzBKWSvYDgJ3",
+        #                 "authorization": "Bearer null",
+        #                 "api_level": "2",
+        #                 "channel": "_SEM-smss00-pinpaici",
+        #                 # "deviceid": "8ce082ec-f04c-3a95-9ec0-a9923c4da6cf",
+        #                 "versionnumber": "6.11.1",
+        #                 "versioncode": "252",
+        #                 "refer": "/home",
+        #                 "pv": "/search",
+        #                 "metadata": "",
+        #                 "channeltype": "android",
+        #                 "source": "_SEM-smss00-pinpaici",
+        #                 # "black_box": "eyJvcyI6ImFuZHJvaWQiLCJ2ZXJzaW9uIjoiMy4zLjQiLCJwYWNrYWdlcyI6ImNuLlR1SHUuYW5kcm9pZComNi4xMS4xIiwicHJvZmlsZV90aW1lIjo1NiwiaW50ZXJ2YWxfdGltZSI6NCwidG9rZW5faWQiOiJqQmhmeG0xMWo0cVhMS1wvRU5qUDRDWFRaelwvY1lRNzRHaUpJMEZiVHR6SHQ0M3RvWCs0SXgyUlhxNjB0aFhEbzRTY3p0QW5yUE5YcVwvdHlYMG1VUUowZz09In0=",
+        #                 # "fingerprint": "4oJl2oIwIcFkZHJl0WQ8LCJsZXJp0WzkI9e8MoupL9M8LCJmYWNhYW3b2oIwIcNkLbRrSHUkYWva2czfZCecN8unMSunI8m82HJlZcbiZVzq0WrbI9etNom80WvqZXJsYWn53GbjZSIwMom83GzhZWv50WQ8O8JgQc7c4GqnMWeq2V7MSrmlRUvgUDRDWVmlOGjm0V3K1TRNZUmv2FZZZb7pZCjr4UVqQXNUZVNX3c7BMpBIQ9FR1X3IRc7a0tVDSUjZSW3F2Wfr4bFm0qrBPTq85Q==",
+        #                 # "distinct_id": "1be13031fd890ed1",
+        #                 "content-type": "application/json",
+        #                 "content-length": "310",
+        #                 "accept-encoding": "gzip"
+        #             }
+        # data = {"orderType": request.orderType, "originalSearch": "false", "searchWord": request.target,
+        #         "filters": {"Category": "", "MaxPrice": "99999", "MinPrice": "0"},
+        #         "page": {"offset": request.offset},
+        #         "locateInfo": {"cityName": str(request.City), "lng": "", "cityId": str(request.CityId),
+        #                        "provinceName": str(request.Province), "provinceId": str(request.ProvinceId),
+        #                        "lat": ""},
+        #         "sourceContext": {"adChannel": "APP"}, "queryId": ""}
+        # 20230209
         request.headers = {
-                        "accept": "application/json",
-                        "authtype": "oauth",
-                        "user-agent": "Dalvik/2.1.0 (Linux; U; Android 8.1.0; Pixel Build/OPM4.171019.021.P1) tuhuAndroid 6.11.1",
-                        # "mid": "2YzBKWSvYDgJ3",
-                        "authorization": "Bearer null",
-                        "api_level": "2",
-                        "channel": "_SEM-smss00-pinpaici",
-                        # "deviceid": "8ce082ec-f04c-3a95-9ec0-a9923c4da6cf",
-                        "versionnumber": "6.11.1",
-                        "versioncode": "252",
-                        "refer": "/home",
-                        "pv": "/search",
-                        "metadata": "",
-                        "channeltype": "android",
-                        "source": "_SEM-smss00-pinpaici",
-                        # "black_box": "eyJvcyI6ImFuZHJvaWQiLCJ2ZXJzaW9uIjoiMy4zLjQiLCJwYWNrYWdlcyI6ImNuLlR1SHUuYW5kcm9pZComNi4xMS4xIiwicHJvZmlsZV90aW1lIjo1NiwiaW50ZXJ2YWxfdGltZSI6NCwidG9rZW5faWQiOiJqQmhmeG0xMWo0cVhMS1wvRU5qUDRDWFRaelwvY1lRNzRHaUpJMEZiVHR6SHQ0M3RvWCs0SXgyUlhxNjB0aFhEbzRTY3p0QW5yUE5YcVwvdHlYMG1VUUowZz09In0=",
-                        # "fingerprint": "4oJl2oIwIcFkZHJl0WQ8LCJsZXJp0WzkI9e8MoupL9M8LCJmYWNhYW3b2oIwIcNkLbRrSHUkYWva2czfZCecN8unMSunI8m82HJlZcbiZVzq0WrbI9etNom80WvqZXJsYWn53GbjZSIwMom83GzhZWv50WQ8O8JgQc7c4GqnMWeq2V7MSrmlRUvgUDRDWVmlOGjm0V3K1TRNZUmv2FZZZb7pZCjr4UVqQXNUZVNX3c7BMpBIQ9FR1X3IRc7a0tVDSUjZSW3F2Wfr4bFm0qrBPTq85Q==",
-                        # "distinct_id": "1be13031fd890ed1",
-                        "content-type": "application/json",
-                        "content-length": "310",
-                        "accept-encoding": "gzip"
-                    }
-        data = {"orderType": request.orderType, "originalSearch": "false", "searchWord": request.target,
-                "filters": {"Category": "", "MaxPrice": "99999", "MinPrice": "0"},
-                "page": {"offset": request.offset},
-                "locateInfo": {"cityName": str(request.City), "lng": "", "cityId": str(request.CityId),
-                               "provinceName": str(request.Province), "provinceId": str(request.ProvinceId),
-                               "lat": ""},
-                "sourceContext": {"adChannel": "APP"}, "queryId": ""}
+            "Accept": "application/json",
+            "User-Agent": "Dalvik/2.1.0 (Linux; U; Android 9; ONEPLUS A5000 Build/PQ3A.190801.002) tuhuAndroid 6.38.5",
+            "mid": "3HL2PIXH75PeH",
+            "Authorization": "Bearer e469d07ef06b4a9ea987a727438436df",
+            "api_level": "2",
+            "distinct_id": "6fb04782-2a2d-492f-9e2a-ab6f2363b15e",
+            "channel": "Android",
+            "deviceId": "6cf6601f-8fc1-34fe-94ca-288ca925876c",
+            "version": "6.38.5",
+            "authType": "oauth",
+            "blackBox": "eyJvcyI6ImFuZHJvaWQiLCJ2ZXJzaW9uIjoiMy4zLjQiLCJwYWNrYWdlcyI6ImNuLlR1SHUuYW5kcm9pZComNi4zOC41IiwicHJvZmlsZV90aW1lIjoyMjcsImludGVydmFsX3RpbWUiOjIsInRva2VuX2lkIjoidU1SMGdScFwvbEVwU1ljSGswS1FtUzhVcXg0SnFpVmxMVFl3SzZXN2NsR1dvS2xBSjNGNUk0bWd6VHlFRWtQQk1FQWZwREdKVEJPekF2VjEzYVJOMnZnPT0ifQ==",
+            "fingerprint": "4oJl2oIwIcFkZHJl0WQ8LCJsZXJp0WzkI9e8MoupL9M8LCJmYWNhYW3b2oIwIcNkLbRrSHUkYWva2czfZCecN8upOCurI8m82HJlZcbiZVzq0WrbI9enODAiIcbk3GVo3cFiXtRf1WU8O9IiIdRl0sVkXsbaI9e83UrSMG3S2Fml1EVmUrb9SGimSrFjUt2u3sN8TGFo3siuVHRKVVRiScrpZHBS293QOEJeMrYoRbmlUsrwTDFcRGrkVtUvTrFhTGqnRFBUUqjqRoj9WHF2LqEzPSJz",
+            "Content-Type": "application/json",
+            "Content-Length": "643",
+            "Host": "mkt-gateway.tuhu.cn",
+            "Connection": "Keep-Alive",
+            "Accept-Encoding": "gzip"
+        }
+        data = {"topPids":"","orderType":"0","originalSearch":request.orderType,"foldState":0,"searchWord":request.target,
+                "queryParam":{"searchFrom":"PRODUCT_SEARCH","s":request.target,"ru_key":"/searchResult"},
+                "filters":{"Category":"","MaxPrice":"99999","MinPrice":"0"},"page":{"offset":request.offset},
+                "locateInfo":{"geoCityName":"","districtName":str(request.City),"cityName":str(request.City),"lng":"","cityId":str(request.CityId),"provinceName":str(request.Province),"geoDistrictName":"","provinceId":str(request.ProvinceId),"lat":"","geoProvinceName":""},"sourceContext":{"adChannel":"APP"},"vehicle":{"vehicleName":"","distance":"","displacement":"","vehicleId":"","productionYear":"","brand":"","tid":"","onRoadTime":"","carId":""},"queryId":""}
         request.data = json.dumps(data)
         return request
 
