@@ -35,6 +35,7 @@ class SeveData(feapder.BatchSpider):
         Date_Time = datetime.datetime.now().strftime("%Y-%m-%d")
         batch_size = 5000
         total_count = self.get_total_count()
+        log.info('total_count:' + str(total_count))
         if total_count <= 0:
             log.info('没有数据')
             return False

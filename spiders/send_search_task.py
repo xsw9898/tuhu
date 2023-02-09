@@ -198,7 +198,7 @@ class SendSearchTask(feapder.BatchSpider):
 
 if __name__ == "__main__":
     spider = SendSearchTask.to_DebugBatchSpider(
-        task_id=1,
+        task_id=9,
         redis_key="tuhu:search_item_task",  # redis中存放任务等信息的根key
         task_table="search_item",  # mysql中的任务表
         task_keys=["id", "target", "offset", "orderType", "Province", "ProvinceId", "City", "CityId"],  # 需要获取任务表里的字段名，可添加多个
